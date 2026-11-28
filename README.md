@@ -672,12 +672,10 @@ It uses no private classes, no selectors, no KVC, no subview access and no pause
 
 ## Demo app
 
-The demo in `Examples/ReflectiveKitDemo` is a quiet, dark-only app with three tabs. It shows no code: the Swift lives in this README, and Studio copies it for you. Its project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
+The demo in `Examples/ReflectiveKitDemo` is a quiet, dark-only app with three tabs. It shows no code: the Swift lives in this README, and Studio copies it for you. Open the project and run; it needs no setup or extra tools:
 
 ```sh
-cd Examples/ReflectiveKitDemo
-xcodegen generate
-open ReflectiveKitDemo.xcodeproj
+open Examples/ReflectiveKitDemo/ReflectiveKitDemo.xcodeproj
 ```
 
 Run the **ReflectiveKitDemo** scheme on an iOS 17+ simulator. To run on a device, choose your team under Signing.
