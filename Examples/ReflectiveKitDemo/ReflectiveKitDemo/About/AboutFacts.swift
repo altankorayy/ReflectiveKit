@@ -15,7 +15,7 @@ struct AboutFacts: View {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "github.com"
-        components.path = "/"
+        components.path = "/altankorayy/ReflectiveKit"
         return components.url
     }()
 

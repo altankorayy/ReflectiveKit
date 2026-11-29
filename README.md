@@ -70,13 +70,11 @@ MiniPlayer()
 
 ## Installation
 
-The URL below is a placeholder. Replace `<owner>` with the repository owner.
-
 **Package.swift**
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/<owner>/ReflectiveKit.git", from: "0.1.0")
+    .package(url: "https://github.com/altankorayy/ReflectiveKit.git", from: "0.1.0")
 ],
 targets: [
     .target(
@@ -88,7 +86,7 @@ targets: [
 
 **Xcode**
 1. Choose **File › Add Package Dependencies…**
-2. Paste `https://github.com/<owner>/ReflectiveKit.git`.
+2. Paste `https://github.com/altankorayy/ReflectiveKit.git`.
 3. Add the **ReflectiveKit** library to your app target.
 
 ## Quick start
