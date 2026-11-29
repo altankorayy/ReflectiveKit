@@ -19,7 +19,7 @@ struct InAnAppSection: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                V2PageHeader(title: "In an app", line: "Chips, a player and the tab bar catch the posters.")
+                V2PageHeader(title: "In an app", line: "The chips and the player pick up colour from the posters around them.")
                     .padding(.top, V2Space.s)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                 InAnAppStage(isReflecting: isReflecting, hiddenBottom: Self.tabBarOverlap, visibleTop: visibleTop)

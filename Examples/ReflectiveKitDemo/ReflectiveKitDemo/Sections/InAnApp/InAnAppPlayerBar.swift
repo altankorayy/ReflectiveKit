@@ -5,6 +5,7 @@
 //  Created by Altan Koray Benli on 28.11.2026.
 //
 
+import ReflectiveKit
 import SwiftUI
 
 struct InAnAppPlayerBar: View {
@@ -13,26 +14,34 @@ struct InAnAppPlayerBar: View {
 
     @State private var isPlaying = true
 
+    private let film = InAnAppCatalog.nowPlaying
+    private let progress = 0.62
+
     var body: some View {
         HStack(spacing: 12) {
-            V2Poster(design: .sun, hue: InAnAppCatalog.hue)
+            Image(decorative: film.imageName)
+                .resizable()
+                .scaledToFill()
                 .frame(width: 40, height: 40)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Midnight Drive")
+            VStack(alignment: .leading, spacing: 7) {
+                Text(film.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(V2Ink.primary)
-                Text("Low Tide")
-                    .font(.footnote)
-                    .foregroundStyle(V2Ink.secondary)
+                    .lineLimit(1)
+                HStack(spacing: V2Space.s) {
+                    InAnAppProgressLine(progress: progress)
+                    Text("38 min left")
+                        .font(.caption)
+                        .foregroundStyle(V2Ink.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
-            .lineLimit(1)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Now playing, Midnight Drive by Low Tide")
-            Spacer(minLength: V2Space.s)
-            Button {
-                isPlaying.toggle()
-            } label: {
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Now playing, \(Text(film.title))"))
+            .accessibilityValue("38 minutes left")
+            Button(action: togglePlayback) {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(V2Ink.primary)
@@ -46,8 +55,12 @@ struct InAnAppPlayerBar: View {
         }
         .padding(.leading, 12)
         .padding(.trailing, 10)
-        .frame(height: 64)
+        .frame(height: InAnAppMetrics.playerHeight)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .v2BlackGlass(in: Capsule(), isReflecting: isReflecting)
+        .v2BlackGlass(isReflecting ? V2Reflection.glass.edges(.top) : nil, in: Capsule())
+    }
+
+    private func togglePlayback() {
+        isPlaying.toggle()
     }
 }
