@@ -28,6 +28,16 @@ First public release.
   - `ReflectiveSystem.isSupported(_:in:)` for `.tabBar` and `.barItems`, and `isSupported(_:)`, which reads the key window's traits. `isSupported(_:)` and `UIBarButtonItem.reflection` are unavailable in app extensions.
 - **Backdrop sampling through public API only:** an untouched `UIVisualEffectView` with `UIBlurEffect(style: .light)`, inverted with SwiftUI colour filters.
 - **Accessibility.** The rim is removed under Reduce Transparency. It is never hit-testable, is hidden from VoiceOver, and mirrors its corners in right-to-left layouts.
-- **A demo app** that opens and runs with no setup, dark only, with three tabs and no code on screen: Overview (a mesh-gradient hero and five sections, Try it, In an app, Shapes & edges, Liquid Glass and UIKit, each with an Off · On switch), Studio (scenes, presets, an Adjust panel and Copy code) and About (a seven-step How it works, plus diagnostics). Launch arguments support repeatable screenshots.
+- **A demo app** that opens and runs with no setup. It is dark only, with three tabs and no code on screen:
+  - **Overview:** a mesh-gradient hero and five sections, each with an Off · On switch:
+    - Try it;
+    - In an app, a small streaming home screen with original poster art;
+    - Shapes & edges;
+    - Liquid Glass;
+    - UIKit.
+  - **Studio:** scenes, presets, an Adjust panel and Copy code.
+  - **About:** a seven-step How it works, plus diagnostics.
+
+  Every scene places its light beside the glass rather than behind it, and lights one or two edges. Launch arguments support repeatable screenshots.
 
 [0.1.0]: https://github.com/altankorayy/ReflectiveKit/releases/tag/0.1.0

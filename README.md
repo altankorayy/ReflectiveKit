@@ -2,7 +2,7 @@
   <img src="docs/images/banner.jpg" width="100%" alt="ReflectiveKit">
 </h1>
 
-**Glass edges that catch the colour behind them.** ReflectiveKit draws a reflective rim on any SwiftUI or UIKit view: the edge of a component picks up the colours of the content behind and around it, live, as if that content's light were reflecting off the edge.
+**Glass edges that catch the colour around them.** ReflectiveKit draws a reflective rim on any SwiftUI or UIKit view: the edge of a component picks up the colours of the content behind and around it, live, as if that content's light were reflecting off the edge.
 
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-0A84FF)](#requirements)
 [![Swift 6](https://img.shields.io/badge/Swift-6-F05138)](#requirements)
@@ -10,27 +10,28 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-8E8E93)](#license)
 
 <p align="center">
-  <img src="docs/images/try-it.gif" width="300" alt="Try it: a vermilion disc and an ultramarine disc drift under a black glass panel, and its rim picks up each colour as the disc passes">
+  <img src="docs/images/try-it.gif" width="300" alt="Try it: a vermilion disc circles above a black glass panel and an ultramarine disc below it, never behind it; the top rim turns vermilion and the bottom rim blue as each disc passes">
 </p>
 
 <p align="center">
-  <img src="docs/images/overview.jpg" width="250" alt="Overview: a black glass Try it capsule on a blue and vermilion mesh gradient; its rim turns blue on the left and pink on the right">
+  <img src="docs/images/overview.jpg" width="250" alt="Overview: a black glass Try it capsule on a blue and vermilion mesh gradient; its top rim turns blue on the left and pink on the right">
   &nbsp;
-  <img src="docs/images/studio.jpg" width="250" alt="Studio: a now-playing capsule over ultramarine and vermilion bands with a coloured rim, above the scene and preset rows and the open Adjust list">
+  <img src="docs/images/in-an-app.jpg" width="250" alt="In an app: a small streaming home screen with glass filter chips above a colourful sci-fi hero, a row of film posters and a mini player; the chips' bottom rims and the player's top rim pick up the artwork beside them">
   &nbsp;
-  <img src="docs/images/uikit.jpg" width="250" alt="UIKit: three glass tiles with radius 12, two rounded corners and a capsule over jade and ultramarine, each rim following its tile's corners">
+  <img src="docs/images/uikit.jpg" width="250" alt="UIKit: three glass tiles with radius 12, two rounded corners and a capsule, each with a jade or ultramarine block beside one edge and a rim on that edge that follows the tile's corners">
 </p>
 
 ```swift
 import ReflectiveKit
 
 MiniPlayer()
-    .reflective()
+    .reflective(.top)
     .glassEffect(.clear, in: Capsule())
 ```
 
 - **One modifier.** `.reflective()` works on any view and any `InsettableShape`.
-- **Live.** It samples whatever is behind the view every frame: scrolling content, animations and video.
+- **Light from around, not only behind.** Artwork beside a component lights the edge that faces it. Nothing has to scroll underneath. [Details](#light-from-around).
+- **Live.** It samples what is behind and around the view every frame: scrolling content, animations and video.
 - **Public API only.** It needs no private classes, selectors or KVC. [Details](#app-store-safety).
 - **Bring your own surface.** It works with Liquid Glass, materials and plain colours, on iOS 17 and later.
 - **UIKit too.** `view.addReflection()` reads the view's corner radius and keeps following it.
@@ -41,6 +42,7 @@ MiniPlayer()
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick start](#quick-start)
+- [Light from around](#light-from-around)
 - [Applying it with Liquid Glass](#applying-it-with-liquid-glass)
 - [Customisation](#customisation)
 - [Light sources](#light-sources)
@@ -108,18 +110,18 @@ struct MiniPlayer: View {
         }
         .padding(.horizontal, 20)
         .frame(height: 62)
-        .reflective()
+        .reflective(.top)
         .background(.ultraThinMaterial, in: Capsule())
     }
 }
 ```
 
-The rim lights every edge of a `Capsule` by default. Choose the edges, the shape and the style:
+With no edges, the rim lights every edge of a `Capsule`. It usually looks best on the one or two edges that face your content: `.top` for a player above a list, `.bottom` for chips above a banner. Choose the edges, the shape and the style:
 
 ```swift
 Text("Top only").reflective(.top)
 Text("Card").reflective([.top, .leading], in: .rect(cornerRadius: 22))
-Image(systemName: "heart.fill").reflective(in: Circle())
+Image(systemName: "heart.fill").reflective(.top, in: Circle())
 Text("Selected").reflective(.bottom, style: .solid)
 Text("Pressed").reflective(.bottom, style: .solid(.black))
 ```
@@ -128,12 +130,64 @@ Text("Pressed").reflective(.bottom, style: .solid(.black))
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/shapes.png" alt="A black glass capsule, circle, rounded rectangle and custom ticket shape, each over a saffron and ultramarine split, each rim turning saffron on top and blue below"></td>
+    <td width="25%"><img src="docs/images/studio-sun.jpg" alt="A black glass player below a saffron sun; only its top edge lights up, in warm orange"></td>
+    <td width="25%"><img src="docs/images/studio-horizon.jpg" alt="A black glass player between an ultramarine band above and a vermilion band below; the top edge turns blue and the bottom edge red"></td>
+    <td width="25%"><img src="docs/images/studio-columns.jpg" alt="A black glass player between rows of jade and ultramarine columns; the bottom edge and the trailing end light up in cyan and blue"></td>
+    <td width="25%"><img src="docs/images/studio-paper.jpg" alt="A grey glass player on cream paper under an orchid circle; the top edge and the leading end light up"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><code>.top</code></sub></td>
+    <td align="center"><sub><code>[.top, .bottom]</code></sub></td>
+    <td align="center"><sub><code>[.bottom, .trailing]</code></sub></td>
+    <td align="center"><sub><code>[.top, .leading]</code></sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/shapes.png" alt="A black glass capsule, circle, rounded rectangle and custom ticket shape, each between a saffron bar above and an ultramarine bar below, each lit only on its top edge"></td>
   </tr>
   <tr>
     <td align="center"><sub>Any <code>InsettableShape</code>, including your own</sub></td>
   </tr>
 </table>
+
+## Light from around
+
+The rim samples a band around the view as well as what lies behind it. A banner beside a row of chips, or the artwork above a player, lights the edge that faces it, so nothing has to scroll underneath.
+
+How far the light reaches:
+- within about 16 pt of the edge, colour reads clearly;
+- by 32 pt it is soft;
+- by about 56 pt it is gone.
+
+`sampleOutset(_:)` sets how far the sample reaches; the default is 64 pt.
+
+**Draw order matters.** A view reflects only what is drawn before it:
+- In a `ZStack`, or with content under an `.overlay`, this happens on its own.
+- In a `VStack`, the views after the glass are drawn over its sample, so the rim misses them. Raise the glass with `zIndex`:
+
+```swift
+VStack(spacing: 12) {
+    Text("Live")
+        .padding(.horizontal, 16)
+        .frame(height: 38)
+        .reflective(.bottom)
+        .background(.ultraThinMaterial, in: Capsule())
+        .zIndex(1)
+    Image("featured")
+        .resizable()
+        .aspectRatio(16 / 9, contentMode: .fit)
+}
+```
+
+In UIKit, keep the reflective view above the light in its superview: add the light first, or bring the reflective view to the front.
+
+<p align="center">
+  <img src="docs/images/player.png" width="600" alt="A mini player resting just below a row of film posters, not over them; its top rim picks up the posters' orange and magenta, and the floating tab bar below picks up the posters beneath it">
+  <br>
+  <sub>The player's top edge catches the posters just above it.</sub>
+</p>
 
 ## Applying it with Liquid Glass
 
@@ -166,7 +220,7 @@ struct FilterChip: View {
 ```
 
 <p align="center">
-  <img src="docs/images/chips.png" width="600" alt="Glass filter chips For you, Films, Series and Live over dark posters; each bottom edge picks up the ultramarine artwork behind it">
+  <img src="docs/images/chips.png" width="600" alt="Glass filter chips For you, Films, Series and Live just above a colourful sci-fi hero image; each bottom edge picks up the colour of the artwork beneath it">
   <br>
   <sub>The selected chip uses <code>Reflection.solid()</code>; the others use <code>.rim</code>. Both light only the bottom edge.</sub>
 </p>
@@ -190,7 +244,7 @@ let bold = Reflection.rim
     .saturation(3.5)
 
 Text("Bold").reflective(bold, in: .rect(cornerRadius: 28))
-Text("Chip").reflective(isSelected ? .solid() : .rim)
+Text("Chip").reflective(isSelected ? .solid().edges(.bottom) : .rim.edges(.bottom))
 Text("Toggle").reflective(showsRim)
 Text("Off").reflective(nil)
 ```
@@ -318,7 +372,7 @@ UIKit's `addReflection()` does not read the SwiftUI environment. It defaults to 
 
 ## Light sources
 
-Sampling picks up whatever is behind a view. Declared lights add a second, explicit input:
+Sampling picks up whatever is behind and around a view. Declared lights add a second, explicit input:
 1. Mark any view as a light with `.reflectionLight(color)`. Passing `nil` makes the view stop being a light.
 2. Add `.reflectionLighting()` to a common ancestor of the lights and the reflective views.
 
@@ -336,22 +390,13 @@ struct Stage: View {
                 .reflectionLight(.pink)
             Text("Panel")
                 .frame(width: 200, height: 120)
-                .reflective(.rim.sampling(false).lineWidth(2), in: .rect(cornerRadius: 24))
+                .reflective(.rim.edges([.top, .leading]).sampling(false).lineWidth(2), in: .rect(cornerRadius: 24))
                 .background(.ultraThinMaterial, in: .rect(cornerRadius: 24))
         }
         .reflectionLighting()
     }
 }
 ```
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/in-an-app.png" alt="A now-playing bar and the floating tab bar over moving dark posters; both rims pick up the ultramarine shapes passing beneath them"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>A player bar and the tab bar over content scrolling beneath them</sub></td>
-  </tr>
-</table>
 
 Lights are SwiftUI-only. They do not reach UIKit-hosted reflections: `ReflectionView` and `addReflection`, the tab bar, and bar items.
 
@@ -361,10 +406,9 @@ Lights are SwiftUI-only. They do not reach UIKit-hosted reflections: `Reflection
 let tile = UIView()
 tile.layer.cornerRadius = 28
 tile.layer.cornerCurve = .continuous
-tile.addReflection()
-
 tile.addReflection(.rim.edges(.top))
-tile.reflectionView?.reflection = .solid()
+
+tile.reflectionView?.reflection = .solid().edges(.top)
 tile.removeReflection()
 ```
 
@@ -386,17 +430,17 @@ The corners are re-read on layout and whenever those layer properties change.
 **Explicit shapes**
 
 ```swift
-badge.addReflection(shape: .capsule)
-avatar.addReflection(shape: .circle)
-panel.addReflection(shape: .rect(cornerRadius: 16))
-ticket.addReflection(shape: .shape(UnevenRoundedRectangle(topLeadingRadius: 16, bottomTrailingRadius: 16)))
+badge.addReflection(.rim.edges(.bottom), shape: .capsule)
+avatar.addReflection(.rim.edges(.top), shape: .circle)
+panel.addReflection(.rim.edges(.top), shape: .rect(cornerRadius: 16))
+ticket.addReflection(.rim.edges([.top, .leading]), shape: .shape(UnevenRoundedRectangle(topLeadingRadius: 16, bottomTrailingRadius: 16)))
 ```
 
 `ReflectionShape.rect(cornerRadius:style:)` defaults to a radius of `0` and `.continuous`.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/uikit-corners.png" alt="Three UIKit tiles, radius 12, two rounded corners and a capsule, over jade and ultramarine; each rim follows its tile's corners"></td>
+    <td width="50%"><img src="docs/images/uikit-corners.png" alt="Three UIKit tiles, radius 12, two rounded corners and a capsule; jade bars above and below and an ultramarine block beside the middle tile light one edge each, and each rim follows its tile's corners"></td>
   </tr>
   <tr>
     <td align="center"><sub><code>addReflection()</code> with automatic corners</sub></td>
@@ -409,7 +453,7 @@ ticket.addReflection(shape: .shape(UnevenRoundedRectangle(topLeadingRadius: 16, 
 if #available(iOS 26, *) {
     let glass = UIVisualEffectView(effect: UIGlassEffect(style: .clear))
     glass.cornerConfiguration = .corners(radius: .fixed(26))
-    glass.addReflection()
+    glass.addReflection(.rim.edges(.top))
 }
 ```
 
@@ -455,9 +499,9 @@ navigationItem.rightBarButtonItems = [share, pill]
 > - **Not affected:** `.reflective()`, `ReflectiveEdge` and `addReflection()` do not depend on any system hierarchy.
 
 <p align="center">
-  <img src="docs/images/toolbar.png" width="600" alt="Navigation bar items Edit, Featured, plus and ellipsis, each with a rim tinted by the coloured tiles below">
+  <img src="docs/images/toolbar.png" width="600" alt="Navigation bar items Edit on the left and plus and ellipsis on the right, each with a bottom rim tinted by the coloured tiles below">
   <br>
-  <img src="docs/images/tabbar.png" width="420" alt="The iOS 26 floating tab bar over dark posters, with a rim along its top edge that turns blue above an ultramarine shape">
+  <img src="docs/images/tabbar.png" width="420" alt="The iOS 26 floating tab bar below the last row of a colourful grid, with a rim along its top edge that turns cyan on the left and violet on the right">
 </p>
 
 ### Tab bar
@@ -678,10 +722,14 @@ open Examples/ReflectiveKitDemo/ReflectiveKitDemo.xcodeproj
 
 Run the **ReflectiveKitDemo** scheme on an iOS 17+ simulator. To run on a device, choose your team under Signing.
 
+<p align="center">
+  <img src="docs/images/studio.jpg" width="250" alt="Studio: a black glass player below a saffron sun with its top rim lit, above the Scene and Preset rows and the Adjust list">
+</p>
+
 | Tab | Shows |
 |---|---|
-| **Overview** | A black glass capsule on a calm mesh-gradient hero, then five sections: Try it, In an app, Shapes & edges, Liquid Glass and UIKit. Every section has one stage and the same Off · On switch beneath it. |
-| **Studio** | One component over a flat-colour scene. Pick a scene and a preset (Rim, Solid, Subtle, Bold), open **Adjust** for every `Reflection` parameter, and **Copy code** for the matching Swift. |
+| **Overview** | A black glass capsule on a calm mesh-gradient hero, then five sections: Try it, In an app (a small streaming home screen with original poster art), Shapes & edges, Liquid Glass and UIKit. Every section has one stage and the same Off · On switch beneath it, and places its light beside the glass rather than behind it. |
+| **Studio** | One component between flat-colour shapes. Pick a scene and a preset (Rim, Solid, Subtle, Bold), open **Adjust** for every `Reflection` parameter, and **Copy code** for the matching Swift. |
 | **About** | What the package is, a seven-step "How it works" in static figures, why it is App Store safe, and diagnostics. |
 
 **Launch arguments for screenshots and recordings.** Pass them in the scheme's **Arguments Passed On Launch**, or after the bundle identifier, `dev.reflectivekit.demo`, in `xcrun simctl launch`. They are read in `ReflectiveKitDemo/App/DemoLaunch.swift`.
@@ -697,6 +745,7 @@ Run the **ReflectiveKitDemo** scheme on an iOS 17+ simulator. To run on a device
 | `-sectionEdges <name>` | Starts Shapes & edges on `all`, `top`, `bottom` or `sides`. |
 | `-studioPreset <name>` | Starts Studio on `rim`, `solid`, `subtle` or `bold`. |
 | `-studioScene <name>` | Starts Studio on `horizon`, `sun`, `columns` or `paper`. |
+| `-studioEdges <list>` | Starts Studio with these edges, comma-separated: `top`, `bottom`, `leading`, `trailing` or `all`, as in `top,leading`. |
 | `-studioAdjust 1` | Starts Studio with Adjust open. |
 | `-pipelineStep <1–7>` | Shows one How it works step full screen, in place of the tabs. |
 | `-lab <scene>` | Opens a verification scene: `tabView`, `toolbar`, `uikitTabBar`, `uikitBarItems` or `scrollHost`, which verifies a rim on a scroll view host. |

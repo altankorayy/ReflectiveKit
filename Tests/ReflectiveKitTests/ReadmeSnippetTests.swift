@@ -21,7 +21,7 @@ private struct MiniPlayer: View {
         }
         .padding(.horizontal, 20)
         .frame(height: 62)
-        .reflective()
+        .reflective(.top)
         .background(.ultraThinMaterial, in: Capsule())
     }
 }
@@ -35,12 +35,12 @@ private enum ReadmeEdgesAndShapes {
     static func snippet(isSelected: Bool, showsRim: Bool) -> some View {
         Text("Top only").reflective(.top)
         Text("Card").reflective([.top, .leading], in: .rect(cornerRadius: 22))
-        Image(systemName: "heart.fill").reflective(in: Circle())
+        Image(systemName: "heart.fill").reflective(.top, in: Circle())
         Text("Selected").reflective(.bottom, style: .solid)
         Text("Pressed").reflective(.bottom, style: .solid(.black))
 
         Text("Bold").reflective(bold, in: .rect(cornerRadius: 28))
-        Text("Chip").reflective(isSelected ? .solid() : .rim)
+        Text("Chip").reflective(isSelected ? .solid().edges(.bottom) : .rim.edges(.bottom))
         Text("Toggle").reflective(showsRim)
         Text("Off").reflective(nil)
     }
@@ -101,10 +101,29 @@ private struct Stage: View {
                 .reflectionLight(.pink)
             Text("Panel")
                 .frame(width: 200, height: 120)
-                .reflective(.rim.sampling(false).lineWidth(2), in: .rect(cornerRadius: 24))
+                .reflective(.rim.edges([.top, .leading]).sampling(false).lineWidth(2), in: .rect(cornerRadius: 24))
                 .background(.ultraThinMaterial, in: .rect(cornerRadius: 24))
         }
         .reflectionLighting()
+    }
+}
+
+// MARK: - Light from around
+
+private struct LightFromAround: View {
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("Live")
+                .padding(.horizontal, 16)
+                .frame(height: 38)
+                .reflective(.bottom)
+                .background(.ultraThinMaterial, in: Capsule())
+                .zIndex(1)
+            Image("featured")
+                .resizable()
+                .aspectRatio(16 / 9, contentMode: .fit)
+        }
     }
 }
 
@@ -144,25 +163,24 @@ private enum ReadmeUIKit {
         let tile = UIView()
         tile.layer.cornerRadius = 28
         tile.layer.cornerCurve = .continuous
-        tile.addReflection()
-
         tile.addReflection(.rim.edges(.top))
-        tile.reflectionView?.reflection = .solid()
+
+        tile.reflectionView?.reflection = .solid().edges(.top)
         tile.removeReflection()
     }
 
     static func shapes(badge: UIView, avatar: UIView, panel: UIView, ticket: UIView) {
-        badge.addReflection(shape: .capsule)
-        avatar.addReflection(shape: .circle)
-        panel.addReflection(shape: .rect(cornerRadius: 16))
-        ticket.addReflection(shape: .shape(UnevenRoundedRectangle(topLeadingRadius: 16, bottomTrailingRadius: 16)))
+        badge.addReflection(.rim.edges(.bottom), shape: .capsule)
+        avatar.addReflection(.rim.edges(.top), shape: .circle)
+        panel.addReflection(.rim.edges(.top), shape: .rect(cornerRadius: 16))
+        ticket.addReflection(.rim.edges([.top, .leading]), shape: .shape(UnevenRoundedRectangle(topLeadingRadius: 16, bottomTrailingRadius: 16)))
     }
 
     static func glass() {
         if #available(iOS 26, *) {
             let glass = UIVisualEffectView(effect: UIGlassEffect(style: .clear))
             glass.cornerConfiguration = .corners(radius: .fixed(26))
-            glass.addReflection()
+            glass.addReflection(.rim.edges(.top))
         }
     }
 
@@ -206,7 +224,7 @@ private struct HeroSnippet: View {
 
     var body: some View {
         MiniPlayer()
-            .reflective()
+            .reflective(.top)
             .glassEffect(.clear, in: Capsule())
     }
 }
