@@ -10,11 +10,15 @@ import SwiftUI
 
 struct StudioConfig: Equatable, Sendable {
 
-    var reflection = Reflection.rim
+    var reflection = Reflection.rim.edges(.top)
     var scene = StudioScene.horizon
 
     var preset: StudioPreset? {
-        StudioPreset.allCases.first { $0.reflection == reflection }
+        StudioPreset.allCases.first { $0.reflection.edges(reflection.edges) == reflection }
+    }
+
+    mutating func apply(_ preset: StudioPreset) {
+        reflection = preset.reflection.edges(reflection.edges)
     }
 
     var isSolid: Bool {
@@ -61,10 +65,13 @@ struct StudioConfig: Equatable, Sendable {
     static func launch() -> StudioConfig {
         var config = StudioConfig()
         if let preset = DemoLaunch.studioPreset.flatMap(StudioPreset.init(argument:)) {
-            config.reflection = preset.reflection
+            config.apply(preset)
         }
         if let scene = DemoLaunch.studioScene.flatMap({ StudioScene(rawValue: $0.lowercased()) }) {
             config.scene = scene
+        }
+        if let edges = DemoLaunch.studioEdges {
+            config.reflection.edges = edges
         }
         return config
     }

@@ -25,7 +25,7 @@ struct StudioChoices: View {
                 options: StudioPreset.allCases,
                 isSelected: { $0 == config.preset },
                 title: { $0.title },
-                select: { config.reflection = $0.reflection }
+                select: { config.apply($0) }
             )
         }
     }

@@ -65,7 +65,7 @@ struct StudioView: View {
         while !Task.isCancelled {
             step += 1
             let preset = StudioPreset.allCases[step % StudioPreset.allCases.count]
-            withAnimation(V2Motion.settle) { config.reflection = preset.reflection }
+            withAnimation(V2Motion.settle) { config.apply(preset) }
             try? await Task.sleep(for: .seconds(2.6))
         }
     }
