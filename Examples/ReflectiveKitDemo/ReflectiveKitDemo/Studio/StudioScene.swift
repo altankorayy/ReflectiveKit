@@ -26,10 +26,10 @@ enum StudioScene: String, CaseIterable, Identifiable, Sendable {
 
     var description: String {
         switch self {
-        case .horizon: "An ultramarine band above a vermilion band"
-        case .sun: "A saffron sun over a vermilion floor"
-        case .columns: "Jade and ultramarine columns"
-        case .paper: "Paper with an orchid quarter circle"
+        case .horizon: "An ultramarine band above the bar and a vermilion band below it"
+        case .sun: "A saffron sun above the bar and a vermilion floor below it"
+        case .columns: "Jade and ultramarine columns above and below the bar"
+        case .paper: "Paper with an orchid circle above the bar"
         }
     }
 }

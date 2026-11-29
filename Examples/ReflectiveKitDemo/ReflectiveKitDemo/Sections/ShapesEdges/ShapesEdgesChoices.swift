@@ -85,7 +85,7 @@ enum ShapesEdgesEdges: String, V2Choice {
     }
 
     static var launch: ShapesEdgesEdges {
-        DemoLaunch.sectionEdges.flatMap(ShapesEdgesEdges.init(rawValue:)) ?? .all
+        DemoLaunch.sectionEdges.flatMap(ShapesEdgesEdges.init(rawValue:)) ?? .top
     }
 }
 

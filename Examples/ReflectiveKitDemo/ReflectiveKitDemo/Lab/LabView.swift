@@ -29,7 +29,7 @@ enum LabScene: String, CaseIterable, Identifiable, Sendable {
     var detail: String {
         switch self {
         case .tabView: ".reflectiveTabBar() over a scrolling grid"
-        case .toolbar: ".reflectiveBarItem() on leading, principal and trailing items"
+        case .toolbar: ".reflectiveBarItem() on leading and trailing items"
         case .uikitTabBar: "tabBarReflection on a UIKit tab bar"
         case .uikitBarItems: "reflection on system and custom-view bar items"
         case .scrollHost: "addReflection() on a UITableView and a UIScrollView"

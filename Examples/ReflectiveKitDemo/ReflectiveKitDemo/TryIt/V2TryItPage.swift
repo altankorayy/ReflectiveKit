@@ -11,15 +11,13 @@ struct V2TryItPage: View {
 
     @Binding var isReflecting: Bool
 
-    private static let stageAspect: CGFloat = 1
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                V2PageHeader(title: "Try it", line: "Drag a colour under the glass. The edge follows it.")
+                V2PageHeader(title: "Try it", line: "Bring a colour close to the glass. The edge picks it up.")
                     .padding(.top, V2Space.s)
                 V2TryItStage(isReflecting: isReflecting)
-                    .aspectRatio(Self.stageAspect, contentMode: .fit)
+                    .aspectRatio(V2TryItLayout.aspect, contentMode: .fit)
                     .frame(maxWidth: 520)
                     .frame(maxWidth: .infinity)
                     .padding(.top, V2Space.l)

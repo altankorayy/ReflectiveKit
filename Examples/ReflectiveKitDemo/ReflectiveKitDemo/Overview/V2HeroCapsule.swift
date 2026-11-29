@@ -5,6 +5,7 @@
 //  Created by Altan Koray Benli on 28.11.2026.
 //
 
+import ReflectiveKit
 import SwiftUI
 
 struct V2HeroCapsule: View {
@@ -24,10 +25,10 @@ struct V2HeroCapsule: View {
             .foregroundStyle(V2Ink.primary)
             .frame(width: 228, height: 64)
             .contentShape(Capsule())
-            .v2BlackGlass(isReflecting: isReflecting, isInteractive: true)
+            .v2BlackGlass(isReflecting ? V2Reflection.glass.edges(.top) : nil, isInteractive: true)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Try it")
-        .accessibilityHint("Drag colour under the glass yourself.")
+        .accessibilityHint("Bring a colour close to the glass yourself.")
     }
 }

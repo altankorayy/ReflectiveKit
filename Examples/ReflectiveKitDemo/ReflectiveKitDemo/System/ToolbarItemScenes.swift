@@ -21,7 +21,7 @@ struct ToolbarItemScene: View {
             ScrollView { ColorfulGrid() }
                 .navigationTitle("Toolbar")
                 .navigationBarTitleDisplayMode(.inline)
-                .modifier(ReflectiveToolbarItems(reflection: isReflecting ? .rim : nil))
+                .modifier(ReflectiveToolbarItems(reflection: isReflecting ? .rim.edges(.bottom) : nil))
                 .navigationDestination(for: Int.self) { _ in
                     ScrollView { ColorfulGrid(rows: 20) }
                         .navigationTitle("Pushed")
@@ -29,7 +29,7 @@ struct ToolbarItemScene: View {
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
                                 Button {} label: { Image(systemName: "square.and.arrow.up") }
-                                    .reflectiveBarItem(isReflecting ? .rim : nil)
+                                    .reflectiveBarItem(isReflecting ? .rim.edges(.bottom) : nil)
                             }
                         }
                 }
@@ -57,13 +57,11 @@ private struct ReflectiveToolbarItems: ViewModifier {
             content.toolbar {
                 ToolbarItem(placement: .topBarLeading) { leadingItem }
                     .sharedBackgroundVisibility(leading)
-                ToolbarItem(placement: .principal) { principalItem }
                 ToolbarItemGroup(placement: .topBarTrailing) { trailingItems }
             }
         } else {
             content.toolbar {
                 ToolbarItem(placement: .topBarLeading) { leadingItem }
-                ToolbarItem(placement: .principal) { principalItem }
                 ToolbarItemGroup(placement: .topBarTrailing) { trailingItems }
             }
         }
@@ -78,11 +76,6 @@ private struct ReflectiveToolbarItems: ViewModifier {
             Button("Edit") {}
                 .reflectiveBarItem(reflection)
         }
-    }
-
-    private var principalItem: some View {
-        ToolbarPill(title: "Featured", symbol: "sparkles")
-            .reflectiveBarItem(reflection)
     }
 
     @ViewBuilder
@@ -141,7 +134,7 @@ struct UIKitBarItemScene: UIViewControllerRepresentable {
         }
         let items = [live, add, more]
         if SystemDemoConfig.reflects {
-            items.forEach { $0.reflection = .rim }
+            items.forEach { $0.reflection = .rim.edges(.bottom) }
         }
         let navigation = UINavigationController(rootViewController: content)
         navigation.overrideUserInterfaceStyle = SystemDemoConfig.scheme
@@ -153,7 +146,7 @@ struct UIKitBarItemScene: UIViewControllerRepresentable {
                     let pushed = UIKitGridController()
                     pushed.title = "Pushed"
                     let share = UIBarButtonItem(systemItem: .action)
-                    share.reflection = SystemDemoConfig.reflects ? .rim : nil
+                    share.reflection = SystemDemoConfig.reflects ? .rim.edges(.bottom) : nil
                     pushed.navigationItem.rightBarButtonItem = share
                     navigation.pushViewController(pushed, animated: true)
                 case .pop: navigation.popToRootViewController(animated: true)

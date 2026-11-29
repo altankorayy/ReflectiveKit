@@ -31,7 +31,7 @@ struct V2TryItDiscLayer: View {
                     .accessibilityElement()
                     .accessibilityLabel("\(disc.hue.name) disc")
                     .accessibilityValue(describe(position))
-                    .accessibilityHint("Drag to move it under the glass. Swipe up or down to move it sideways.")
+                    .accessibilityHint("Drag it close to the glass. Swipe up or down to move it along the edge.")
                     .accessibilityAdjustableAction { direction in
                         nudge(disc.id, by: direction == .increment ? 0.1 : -0.1)
                     }
@@ -86,6 +86,6 @@ struct V2TryItDiscLayer: View {
     }
 
     private func describe(_ point: CGPoint) -> String {
-        "\(Int((point.x * 100).rounded())) percent across, \(Int((point.y * 100).rounded())) percent down"
+        "\(V2TryItLayout.place(of: point)), \(Int((point.x * 100).rounded())) percent across"
     }
 }

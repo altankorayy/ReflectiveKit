@@ -16,8 +16,11 @@ private struct SectionGlass<GlassShape: InsettableShape>: ViewModifier {
     let isInteractive: Bool
 
     func body(content: Content) -> some View {
-        surfaced(content.reflective(reflection, in: shape))
-            .overlay { shape.strokeBorder(hairline, lineWidth: 1) }
+        surfaced(
+            content
+                .reflective(reflection, in: shape)
+                .overlay { shape.strokeBorder(hairline, lineWidth: 1) }
+        )
     }
 
     @ViewBuilder

@@ -5,7 +5,7 @@
 //  Created by Altan Koray Benli on 26.11.2026.
 //
 
-import Foundation
+import SwiftUI
 
 enum DemoLaunch {
 
@@ -35,6 +35,14 @@ enum DemoLaunch {
     static let studioPreset: String? = defaults.string(forKey: "studioPreset")
 
     static let studioScene: String? = defaults.string(forKey: "studioScene")
+
+    static let studioEdges: Edge.Set? = defaults.string(forKey: "studioEdges").flatMap { argument in
+        let names: [String: Edge.Set] = ["top": .top, "bottom": .bottom, "leading": .leading, "trailing": .trailing, "all": .all]
+        let edges = argument.lowercased().split(separator: ",").reduce(into: Edge.Set()) { set, name in
+            set.formUnion(names[String(name).trimmingCharacters(in: .whitespaces)] ?? [])
+        }
+        return edges.isEmpty ? nil : edges
+    }
 
     static let studioAdjustOpen: Bool = defaults.bool(forKey: "studioAdjust")
 

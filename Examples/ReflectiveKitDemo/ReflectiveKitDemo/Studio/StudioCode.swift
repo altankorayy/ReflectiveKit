@@ -15,7 +15,7 @@ enum StudioCode {
         let builders = builders(for: reflection)
         var lines: [String] = []
         let call: String
-        if !config.isSolid && builders.isEmpty {
+        if !config.isSolid && Self.builders(for: reflection.edges(Reflection.rim.edges)).isEmpty {
             call = reflection.edges == .all ? ".reflective()" : ".reflective(\(edges(reflection.edges)))"
         } else {
             lines.append("let reflection = " + (config.isSolid ? "Reflection.solid()" : "Reflection.rim"))

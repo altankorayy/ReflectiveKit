@@ -15,8 +15,11 @@ private struct V2BlackGlass<GlassShape: InsettableShape>: ViewModifier {
     let isInteractive: Bool
 
     func body(content: Content) -> some View {
-        surfaced(content.reflective(reflection, in: shape))
-            .overlay { shape.strokeBorder(V2Surface.hairline, lineWidth: 1) }
+        surfaced(
+            content
+                .reflective(reflection, in: shape)
+                .overlay { shape.strokeBorder(V2Surface.hairline, lineWidth: 1) }
+        )
     }
 
     @ViewBuilder
@@ -32,10 +35,6 @@ private struct V2BlackGlass<GlassShape: InsettableShape>: ViewModifier {
 }
 
 extension View {
-
-    func v2BlackGlass(in shape: some InsettableShape = Capsule(), isReflecting: Bool, isInteractive: Bool = false) -> some View {
-        modifier(V2BlackGlass(shape: shape, reflection: isReflecting ? V2Reflection.glass : nil, isInteractive: isInteractive))
-    }
 
     func v2BlackGlass(_ reflection: Reflection?, in shape: some InsettableShape = Capsule(), isInteractive: Bool = false) -> some View {
         modifier(V2BlackGlass(shape: shape, reflection: reflection, isInteractive: isInteractive))

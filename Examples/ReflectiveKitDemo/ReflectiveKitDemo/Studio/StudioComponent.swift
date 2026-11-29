@@ -12,6 +12,8 @@ struct StudioComponent: View {
 
     let reflection: Reflection
 
+    static let size = CGSize(width: 268, height: 68)
+
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "waveform")
@@ -33,7 +35,7 @@ struct StudioComponent: View {
         .foregroundStyle(V2Ink.primary)
         .padding(.leading, 12)
         .padding(.trailing, 24)
-        .frame(width: 268, height: 68)
+        .frame(width: Self.size.width, height: Self.size.height)
         .v2BlackGlass(reflection, in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Black glass player bar")
