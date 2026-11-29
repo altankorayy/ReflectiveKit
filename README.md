@@ -14,11 +14,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/overview.jpg" width="250" alt="Overview: a black glass Try it capsule on a blue and vermilion mesh gradient; its top rim turns blue on the left and pink on the right">
+  <img src="docs/images/overview.png" width="250" alt="Overview: a black glass Try it capsule on a blue and vermilion mesh gradient; its top rim turns blue on the left and pink on the right">
   &nbsp;
-  <img src="docs/images/in-an-app.jpg" width="250" alt="In an app: a small streaming home screen with glass filter chips above a colourful sci-fi hero, a row of film posters and a mini player; the chips' bottom rims and the player's top rim pick up the artwork beside them">
+  <img src="docs/images/in-an-app.png" width="250" alt="In an app: a small streaming home screen with glass filter chips above a colourful sci-fi hero, a row of film posters and a mini player; the chips' bottom rims and the player's top rim pick up the artwork beside them">
   &nbsp;
-  <img src="docs/images/uikit.jpg" width="250" alt="UIKit: three glass tiles with radius 12, two rounded corners and a capsule, each with a jade or ultramarine block beside one edge and a rim on that edge that follows the tile's corners">
+  <img src="docs/images/uikit.png" width="250" alt="UIKit: three glass tiles with radius 12, two rounded corners and a capsule, each with a jade or ultramarine block beside one edge and a rim on that edge that follows the tile's corners">
 </p>
 
 ```swift
@@ -35,7 +35,7 @@ MiniPlayer()
 - **Public API only.** It needs no private classes, selectors or KVC. [Details](#app-store-safety).
 - **Bring your own surface.** It works with Liquid Glass, materials and plain colours, on iOS 17 and later.
 - **UIKit too.** `view.addReflection()` reads the view's corner radius and keeps following it.
-- **Experimental system support.** One line each for the tab bar and navigation bar items.
+- **Experimental system support.** One line each for the tab bar and navigation bar items. [Details](#system-components-experimental).
 
 ## Contents
 
@@ -44,10 +44,10 @@ MiniPlayer()
 - [Quick start](#quick-start)
 - [Light from around](#light-from-around)
 - [Applying it with Liquid Glass](#applying-it-with-liquid-glass)
+- [System components (experimental)](#system-components-experimental)
 - [Customisation](#customisation)
 - [Light sources](#light-sources)
 - [UIKit](#uikit)
-- [System components (experimental)](#system-components-experimental)
 - [How it works](#how-it-works)
 - [App Store safety](#app-store-safety)
 - [Accessibility](#accessibility)
@@ -145,10 +145,19 @@ Text("Pressed").reflective(.bottom, style: .solid(.black))
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/shapes.png" alt="A black glass capsule, circle, rounded rectangle and custom ticket shape, each between a saffron bar above and an ultramarine bar below, each lit only on its top edge"></td>
+    <td width="25%"><img src="docs/images/shape-capsule.jpg" alt="A black glass capsule between a saffron bar above and an ultramarine bar below; only its top edge lights up, in saffron"></td>
+    <td width="25%"><img src="docs/images/shape-circle.jpg" alt="A black glass circle between a saffron bar above and an ultramarine bar below; only its top edge lights up, in saffron"></td>
+    <td width="25%"><img src="docs/images/shape-rounded.jpg" alt="A black glass rounded rectangle between a saffron bar above and an ultramarine bar below; only its bottom edge lights up, in blue"></td>
+    <td width="25%"><img src="docs/images/shape-ticket.jpg" alt="A black glass ticket shape with notched sides between a saffron bar above and an ultramarine bar below; only its bottom edge lights up, in blue"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Any <code>InsettableShape</code>, including your own</sub></td>
+    <td align="center"><sub><code>Capsule</code> · <code>.top</code></sub></td>
+    <td align="center"><sub><code>Circle</code> · <code>.top</code></sub></td>
+    <td align="center"><sub><code>.rect</code> · <code>.bottom</code></sub></td>
+    <td align="center"><sub>Your own shape · <code>.bottom</code></sub></td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><sub>Any <code>InsettableShape</code>, including your own</sub></td>
   </tr>
 </table>
 
@@ -224,6 +233,163 @@ struct FilterChip: View {
   <br>
   <sub>The selected chip uses <code>Reflection.solid()</code>; the others use <code>.rim</code>. Both light only the bottom edge.</sub>
 </p>
+
+## System components (experimental)
+
+> [!WARNING]
+> The tab bar and bar item integrations are **experimental**.
+> - **How they work:** they find system views by class-name substring, using public API calls only, and they fail closed: if the hierarchy is not the one they expect, they draw nothing.
+> - **The risk:** an OS update can make them silently draw nothing, or fall back to the content rim, until ReflectiveKit is updated.
+> - **Not affected:** `.reflective()`, `ReflectiveEdge` and `addReflection()` do not depend on any system hierarchy.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/toolbar.png" alt="Navigation bar items Edit on the left and plus and ellipsis on the right, each with a bottom rim tinted by the orange and lime tiles just below"></td>
+    <td width="50%"><img src="docs/images/tabbar.png" alt="The iOS 26 floating tab bar just below the last row of a colourful grid, Tile 79 and Tile 80, with a rim along its top edge that turns cyan on the left and violet on the right"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><code>.reflectiveBarItem()</code> · <code>.bottom</code></sub></td>
+    <td align="center"><sub><code>.reflectiveTabBar()</code> · <code>.top</code></sub></td>
+  </tr>
+</table>
+
+### Tab bar
+
+```swift
+TabView {
+    Text("Home").tabItem { Label("Home", systemImage: "house") }
+    Text("Search").tabItem { Label("Search", systemImage: "magnifyingglass") }
+}
+.reflectiveTabBar()
+```
+
+**API**
+- `.reflectiveTabBar()` uses the [environment defaults](#defaults-for-a-whole-hierarchy) with `.top` edges.
+- `.reflectiveTabBar(_ reflection: Reflection?)` takes an explicit reflection.
+- In UIKit: `tabBarController.tabBarReflection = .rim.edges(.top)`.
+
+**Several claims on one tab bar**
+
+Each `.reflectiveTabBar(...)` places a claim on the nearest tab bar controller. When several are in one hierarchy, the deepest one wins, as with SwiftUI environment values: a detail page can override the root, and the root's rim comes back when the page goes away. Among claims at the same depth, the latest wins. Passing `nil` releases that modifier's claim; the rim disappears once no claims remain. To hide the rim while a page is on screen, claim an invisible one from that page: `.reflectiveTabBar(.rim.edges(.top).intensity(0))`. `tabBarReflection` claims at the lowest depth, so any `.reflectiveTabBar(...)` inside the controller takes precedence over it.
+
+```swift
+struct LibraryTabs: View {
+
+    var body: some View {
+        TabView {
+            NavigationStack {
+                List {
+                    NavigationLink("Now Playing") { NowPlayingPage() }
+                }
+            }
+            .tabItem { Label("Library", systemImage: "square.stack") }
+        }
+        .reflectiveTabBar()
+    }
+}
+
+struct NowPlayingPage: View {
+
+    var body: some View {
+        Text("Now Playing")
+            .reflectiveTabBar(.rim.edges(.top).saturation(3.5))
+    }
+}
+```
+
+**What gets the rim**
+- **iOS 26 and later:** the floating glass capsule, with the edges you ask for.
+- **iOS 17–18:** the top edge of the flat bar, whatever edges you ask for.
+- **Never:** the iPad top tab bar in regular width, a hidden tab bar, or Mac Catalyst and iPad apps on Mac.
+
+On iOS 26 the rim fades out while a finger is on the bar and returns afterwards.
+
+### Bar items
+
+```swift
+NavigationStack {
+    List { Text("Row") }
+        .navigationTitle("Library")
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {} label: { Image(systemName: "plus") }
+                    .reflectiveBarItem()
+                Button {} label: { Image(systemName: "ellipsis") }
+                    .reflectiveBarItem()
+            }
+        }
+}
+```
+
+**API**
+- `.reflectiveBarItem(in: shape = Capsule())` uses the [environment defaults](#defaults-for-a-whole-hierarchy), edges included.
+- `.reflectiveBarItem(_ reflection: Reflection?, in: shape = Capsule())` takes an explicit reflection. `nil` draws nothing.
+- In UIKit: [`UIBarButtonItem.reflection`](#bar-button-items).
+
+**What gets the rim**
+- **iOS 26 and later:** the system glass platter behind the item. Items grouped on one platter share one rim. The rim fades out during touches and push/pop transitions.
+- **Fallback:** iOS 17–18 has no glass platter, so the rim falls back to the item content's own bounds, in the `in:` shape. The same fallback applies on iOS 26 when an item hides the shared background, and always under Mac Catalyst and in iPad apps on Mac.
+
+The fallback shape defaults to `Capsule()`. Icon-only items look best with a circle:
+
+```swift
+Button {} label: { Image(systemName: "bell") }
+    .reflectiveBarItem(in: Circle())
+```
+
+In UIKit the fallback covers custom-view items only, and follows the custom view's corners instead of a shape.
+
+**Gotchas**
+- **`Button("Add", systemImage: "plus")` in a toolbar becomes a native bar item that ReflectiveKit cannot see.** Use the label-closure form: `Button { } label: { Image(systemName: "plus") }`.
+- **An item that draws its own surface** should hide the shared glass background:
+  - in SwiftUI, with `.sharedBackgroundVisibility(.hidden)` on the `ToolbarItem` (iOS 26+);
+  - in UIKit, with `hidesSharedBackground = true` on the item.
+- **Custom pills need `.fixedSize()`**, or the toolbar can compress them.
+
+```swift
+@available(iOS 26, *)
+struct LiveToolbar: View {
+
+    var body: some View {
+        NavigationStack {
+            List { Text("Row") }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {} label: {
+                            Label("Live", systemImage: "dot.radiowaves.left.and.right")
+                                .labelStyle(.titleAndIcon)
+                                .fixedSize()
+                                .padding(.horizontal, 14)
+                                .frame(height: 36)
+                                .background(.black.opacity(0.35), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .reflectiveBarItem()
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
+        }
+    }
+}
+```
+
+**Not covered**
+- Navigation bars themselves are not reflected, by design; only the items placed in them are.
+- System `Menu` support is not available yet. A custom menu can use `.reflective()`.
+
+### Checking support
+
+`ReflectiveSystem.isSupported(_:in:)` reports whether a component can be reflected for a trait collection on the current OS and device:
+- **`.tabBar`** is `true` on iPhone and iPad (in compact width on iPadOS 18 and later), and never on Mac.
+- **`.barItems`** is `true` where items get the platter rim: iOS 26 and later, not on Mac. Where it is `false`, `.reflectiveBarItem()` still draws, on the item's own bounds.
+
+```swift
+let tabBar = ReflectiveSystem.isSupported(.tabBar, in: traitCollection)
+let platters = ReflectiveSystem.isSupported(.barItems, in: traitCollection)
+let fromKeyWindow = ReflectiveSystem.isSupported(.tabBar)
+```
+
+`ReflectiveSystem.isSupported(_:)`, without a trait collection, uses the key window's traits. It is not available in app extensions, and neither is `UIBarButtonItem.reflection`.
 
 ## Customisation
 
@@ -490,158 +656,6 @@ pill.reflection = .rim
 navigationItem.rightBarButtonItems = [share, pill]
 ```
 
-## System components (experimental)
-
-> [!WARNING]
-> The tab bar and bar item integrations are **experimental**.
-> - **How they work:** they find system views by class-name substring, using public API calls only, and they fail closed: if the hierarchy is not the one they expect, they draw nothing.
-> - **The risk:** an OS update can make them silently draw nothing, or fall back to the content rim, until ReflectiveKit is updated.
-> - **Not affected:** `.reflective()`, `ReflectiveEdge` and `addReflection()` do not depend on any system hierarchy.
-
-<p align="center">
-  <img src="docs/images/toolbar.png" width="600" alt="Navigation bar items Edit on the left and plus and ellipsis on the right, each with a bottom rim tinted by the coloured tiles below">
-  <br>
-  <img src="docs/images/tabbar.png" width="420" alt="The iOS 26 floating tab bar below the last row of a colourful grid, with a rim along its top edge that turns cyan on the left and violet on the right">
-</p>
-
-### Tab bar
-
-```swift
-TabView {
-    Text("Home").tabItem { Label("Home", systemImage: "house") }
-    Text("Search").tabItem { Label("Search", systemImage: "magnifyingglass") }
-}
-.reflectiveTabBar()
-```
-
-**API**
-- `.reflectiveTabBar()` uses the environment defaults with `.top` edges.
-- `.reflectiveTabBar(_ reflection: Reflection?)` takes an explicit reflection.
-- In UIKit: `tabBarController.tabBarReflection = .rim.edges(.top)`.
-
-**Several claims on one tab bar**
-
-Each `.reflectiveTabBar(...)` places a claim on the nearest tab bar controller. When several are in one hierarchy, the deepest one wins, as with SwiftUI environment values: a detail page can override the root, and the root's rim comes back when the page goes away. Among claims at the same depth, the latest wins. Passing `nil` releases that modifier's claim; the rim disappears once no claims remain. To hide the rim while a page is on screen, claim an invisible one from that page: `.reflectiveTabBar(.rim.edges(.top).intensity(0))`. `tabBarReflection` claims at the lowest depth, so any `.reflectiveTabBar(...)` inside the controller takes precedence over it.
-
-```swift
-struct LibraryTabs: View {
-
-    var body: some View {
-        TabView {
-            NavigationStack {
-                List {
-                    NavigationLink("Now Playing") { NowPlayingPage() }
-                }
-            }
-            .tabItem { Label("Library", systemImage: "square.stack") }
-        }
-        .reflectiveTabBar()
-    }
-}
-
-struct NowPlayingPage: View {
-
-    var body: some View {
-        Text("Now Playing")
-            .reflectiveTabBar(.rim.edges(.top).saturation(3.5))
-    }
-}
-```
-
-**What gets the rim**
-- **iOS 26 and later:** the floating glass capsule, with the edges you ask for.
-- **iOS 17–18:** the top edge of the flat bar, whatever edges you ask for.
-- **Never:** the iPad top tab bar in regular width, a hidden tab bar, or Mac Catalyst and iPad apps on Mac.
-
-On iOS 26 the rim fades out while a finger is on the bar and returns afterwards.
-
-### Bar items
-
-```swift
-NavigationStack {
-    List { Text("Row") }
-        .navigationTitle("Library")
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {} label: { Image(systemName: "plus") }
-                    .reflectiveBarItem()
-                Button {} label: { Image(systemName: "ellipsis") }
-                    .reflectiveBarItem()
-            }
-        }
-}
-```
-
-**API**
-- `.reflectiveBarItem(in: shape = Capsule())` uses the environment defaults, edges included.
-- `.reflectiveBarItem(_ reflection: Reflection?, in: shape = Capsule())` takes an explicit reflection. `nil` draws nothing.
-- In UIKit: [`UIBarButtonItem.reflection`](#bar-button-items).
-
-**What gets the rim**
-- **iOS 26 and later:** the system glass platter behind the item. Items grouped on one platter share one rim. The rim fades out during touches and push/pop transitions.
-- **Fallback:** iOS 17–18 has no glass platter, so the rim falls back to the item content's own bounds, in the `in:` shape. The same fallback applies on iOS 26 when an item hides the shared background, and always under Mac Catalyst and in iPad apps on Mac.
-
-The fallback shape defaults to `Capsule()`. Icon-only items look best with a circle:
-
-```swift
-Button {} label: { Image(systemName: "bell") }
-    .reflectiveBarItem(in: Circle())
-```
-
-In UIKit the fallback covers custom-view items only, and follows the custom view's corners instead of a shape.
-
-**Gotchas**
-- **`Button("Add", systemImage: "plus")` in a toolbar becomes a native bar item that ReflectiveKit cannot see.** Use the label-closure form: `Button { } label: { Image(systemName: "plus") }`.
-- **An item that draws its own surface** should hide the shared glass background:
-  - in SwiftUI, with `.sharedBackgroundVisibility(.hidden)` on the `ToolbarItem` (iOS 26+);
-  - in UIKit, with `hidesSharedBackground = true` on the item.
-- **Custom pills need `.fixedSize()`**, or the toolbar can compress them.
-
-```swift
-@available(iOS 26, *)
-struct LiveToolbar: View {
-
-    var body: some View {
-        NavigationStack {
-            List { Text("Row") }
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {} label: {
-                            Label("Live", systemImage: "dot.radiowaves.left.and.right")
-                                .labelStyle(.titleAndIcon)
-                                .fixedSize()
-                                .padding(.horizontal, 14)
-                                .frame(height: 36)
-                                .background(.black.opacity(0.35), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .reflectiveBarItem()
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                }
-        }
-    }
-}
-```
-
-**Not covered**
-- Navigation bars themselves are not reflected, by design; only the items placed in them are.
-- System `Menu` support is not available yet. A custom menu can use `.reflective()`.
-
-### Checking support
-
-`ReflectiveSystem.isSupported(_:in:)` reports whether a component can be reflected for a trait collection on the current OS and device:
-- **`.tabBar`** is `true` on iPhone and iPad (in compact width on iPadOS 18 and later), and never on Mac.
-- **`.barItems`** is `true` where items get the platter rim: iOS 26 and later, not on Mac. Where it is `false`, `.reflectiveBarItem()` still draws, on the item's own bounds.
-
-```swift
-let tabBar = ReflectiveSystem.isSupported(.tabBar, in: traitCollection)
-let platters = ReflectiveSystem.isSupported(.barItems, in: traitCollection)
-let fromKeyWindow = ReflectiveSystem.isSupported(.tabBar)
-```
-
-`ReflectiveSystem.isSupported(_:)`, without a trait collection, uses the key window's traits. It is not available in app extensions, and neither is `UIBarButtonItem.reflection`.
-
 ## How it works
 
 ```mermaid
@@ -723,7 +737,7 @@ open Examples/ReflectiveKitDemo/ReflectiveKitDemo.xcodeproj
 Run the **ReflectiveKitDemo** scheme on an iOS 17+ simulator. To run on a device, choose your team under Signing.
 
 <p align="center">
-  <img src="docs/images/studio.jpg" width="250" alt="Studio: a black glass player below a saffron sun with its top rim lit, above the Scene and Preset rows and the Adjust list">
+  <img src="docs/images/studio.png" width="250" alt="Studio: a black glass player below a saffron sun with its top rim lit, above the Scene and Preset rows and the Adjust list">
 </p>
 
 | Tab | Shows |
