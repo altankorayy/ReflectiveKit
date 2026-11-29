@@ -18,10 +18,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		0A0C498EDED3F7A30DB3C509 /* ReflectiveKitDemo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
 			path = ReflectiveKitDemo;
 			sourceTree = "<group>";
 		};
@@ -282,7 +278,6 @@
 		B28C3E54F7CACBA648FE4317 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_KEY_CFBundleDisplayName = ReflectiveKit;
@@ -306,7 +301,6 @@
 		E23477E7589108D1A38422E4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_KEY_CFBundleDisplayName = ReflectiveKit;
