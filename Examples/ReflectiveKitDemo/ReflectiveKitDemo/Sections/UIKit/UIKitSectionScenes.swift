@@ -6,43 +6,36 @@
 //
 
 import ReflectiveKit
+import SwiftUI
 import UIKit
-
-@MainActor
-private func column(_ views: [UIView], height: CGFloat, spacing: CGFloat, in container: UIView) {
-    let stack = UIStackView(arrangedSubviews: views)
-    stack.axis = .vertical
-    stack.spacing = spacing
-    stack.distribution = .fillEqually
-    stack.translatesAutoresizingMaskIntoConstraints = false
-    container.addSubview(stack)
-    let preferred = views.map { view in
-        let constraint = view.heightAnchor.constraint(equalToConstant: height)
-        constraint.priority = .defaultHigh
-        return constraint
-    }
-    NSLayoutConstraint.activate(preferred + [
-        stack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-        stack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-        stack.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-        stack.topAnchor.constraint(greaterThanOrEqualTo: container.topAnchor),
-        stack.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor)
-    ])
-}
 
 // MARK: - Corners
 
 final class UIKitSectionCornersScene: UIView {
+
+    private static let tileHeight: CGFloat = 76
+    private static let tileSpacing: CGFloat = 16
+    private static let lightGap: CGFloat = 10
+    private static let lightDepth: CGFloat = 44
+    private static let sideLightWidth: CGFloat = 48
 
     private let tiles = [
         UIKitSectionTile(title: "Radius 12", corners: .radius(12), spokenLabel: "Tile with a corner radius of 12"),
         UIKitSectionTile(title: "Two corners", corners: .diagonal(28), spokenLabel: "Tile with two rounded corners"),
         UIKitSectionTile(title: "Capsule", corners: .capsule, spokenLabel: "Capsule tile")
     ]
+    private let edges: [Edge.Set] = [.top, .trailing, .bottom]
+    private let topLight = UIKitSectionLight(hue: .jade)
+    private let sideLight = UIKitSectionLight(hue: .ultramarine)
+    private let bottomLight = UIKitSectionLight(hue: .jade)
 
     init() {
         super.init(frame: .zero)
-        column(tiles, height: 76, spacing: 16, in: self)
+        for view in [topLight, sideLight, bottomLight] + tiles {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(view)
+        }
+        NSLayoutConstraint.activate(verticalConstraints() + horizontalConstraints())
     }
 
     @available(*, unavailable)
@@ -51,12 +44,50 @@ final class UIKitSectionCornersScene: UIView {
     }
 
     func setReflecting(_ isReflecting: Bool) {
-        for tile in tiles {
+        for (tile, edge) in zip(tiles, edges) {
             if isReflecting {
-                tile.addReflection(V2Reflection.glass)
+                tile.addReflection(V2Reflection.glass.edges(edge))
             } else {
                 tile.removeReflection()
             }
         }
+    }
+
+    private func verticalConstraints() -> [NSLayoutConstraint] {
+        let heights = tiles.map { tile in
+            let constraint = tile.heightAnchor.constraint(equalToConstant: Self.tileHeight)
+            constraint.priority = .defaultHigh
+            return constraint
+        }
+        return heights + [
+            tiles[1].heightAnchor.constraint(equalTo: tiles[0].heightAnchor),
+            tiles[2].heightAnchor.constraint(equalTo: tiles[0].heightAnchor),
+            topLight.heightAnchor.constraint(equalToConstant: Self.lightDepth),
+            bottomLight.heightAnchor.constraint(equalToConstant: Self.lightDepth),
+            topLight.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
+            tiles[0].topAnchor.constraint(equalTo: topLight.bottomAnchor, constant: Self.lightGap),
+            tiles[1].topAnchor.constraint(equalTo: tiles[0].bottomAnchor, constant: Self.tileSpacing),
+            tiles[1].centerYAnchor.constraint(equalTo: centerYAnchor),
+            tiles[2].topAnchor.constraint(equalTo: tiles[1].bottomAnchor, constant: Self.tileSpacing),
+            bottomLight.topAnchor.constraint(equalTo: tiles[2].bottomAnchor, constant: Self.lightGap),
+            bottomLight.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
+            sideLight.topAnchor.constraint(equalTo: tiles[1].topAnchor),
+            sideLight.bottomAnchor.constraint(equalTo: tiles[1].bottomAnchor)
+        ]
+    }
+
+    private func horizontalConstraints() -> [NSLayoutConstraint] {
+        let fullWidth = [topLight, tiles[0], tiles[2], bottomLight].flatMap { view in
+            [
+                view.leadingAnchor.constraint(equalTo: leadingAnchor),
+                view.trailingAnchor.constraint(equalTo: trailingAnchor)
+            ]
+        }
+        return fullWidth + [
+            tiles[1].leadingAnchor.constraint(equalTo: leadingAnchor),
+            sideLight.leadingAnchor.constraint(equalTo: tiles[1].trailingAnchor, constant: Self.lightGap),
+            sideLight.trailingAnchor.constraint(equalTo: trailingAnchor),
+            sideLight.widthAnchor.constraint(equalToConstant: Self.sideLightWidth)
+        ]
     }
 }

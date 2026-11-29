@@ -33,7 +33,7 @@ enum V2Section: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     var line: LocalizedStringKey {
         switch self {
-        case .tryIt: "Drag colour under the glass."
+        case .tryIt: "Bring colour close to the glass."
         case .inAnApp: "Chips, a player and a tab bar."
         case .shapesAndEdges: "Any shape. Any edge."
         case .liquidGlass: "The rim inside iOS 26 glass."

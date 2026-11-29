@@ -18,7 +18,7 @@ struct V2OverviewView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    V2PageHeader(title: "ReflectiveKit", line: "Glass edges that catch the colour behind them.")
+                    V2PageHeader(title: "ReflectiveKit", line: "Glass edges that catch the colour around them.")
                         .padding(.top, V2Space.m)
                     V2OverviewHero(isReflecting: isReflecting)
                         .containerRelativeFrame(.vertical) { length, _ in

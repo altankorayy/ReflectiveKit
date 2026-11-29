@@ -40,7 +40,7 @@ struct ShapesEdgesSection: View {
     private func playScriptedMotion() async {
         guard DemoLaunch.isScripted(.shapesAndEdges) else { return }
         let steps: [(ShapesEdgesKind, ShapesEdgesEdges)] = [
-            (.capsule, .all), (.circle, .all), (.rounded, .top), (.rounded, .bottom), (.ticket, .sides), (.ticket, .all)
+            (.capsule, .top), (.circle, .top), (.rounded, .top), (.rounded, .bottom), (.ticket, .bottom), (.capsule, .bottom)
         ]
         var index = 0
         try? await Task.sleep(for: .seconds(1.2))

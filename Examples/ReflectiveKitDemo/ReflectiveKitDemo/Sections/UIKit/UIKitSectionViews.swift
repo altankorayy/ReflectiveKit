@@ -34,30 +34,15 @@ enum UIKitSectionStyle {
     }
 }
 
-// MARK: - Plate
+// MARK: - Light
 
-final class UIKitSectionPlate: UIView {
+final class UIKitSectionLight: UIView {
 
-    init(first: V2Hue, second: V2Hue) {
+    init(hue: V2Hue) {
         super.init(frame: .zero)
-        let stack = UIStackView(arrangedSubviews: [first, second].map { hue in
-            let band = UIView()
-            band.backgroundColor = UIColor(hue.color)
-            return band
-        })
-        stack.axis = .horizontal
-        stack.distribution = .fillEqually
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor)
-        ])
-        layer.cornerRadius = V2Radius.thumbnail * 2
+        backgroundColor = UIColor(hue.color)
+        layer.cornerRadius = V2Radius.thumbnail
         layer.cornerCurve = .continuous
-        clipsToBounds = true
         accessibilityElementsHidden = true
     }
 

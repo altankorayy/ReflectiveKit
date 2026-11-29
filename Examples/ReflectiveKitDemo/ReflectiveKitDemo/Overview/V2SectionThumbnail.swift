@@ -33,14 +33,16 @@ struct V2SectionThumbnail: View {
             ZStack {
                 Circle()
                     .fill(V2Hue.vermilion.color)
-                    .frame(width: 16, height: 16)
-                    .offset(x: 8, y: 8)
+                    .frame(width: 14, height: 14)
+                    .offset(x: 6, y: -10)
                 Capsule()
                     .fill(glass)
                     .frame(width: 34, height: 14)
+                    .offset(y: 6)
                 Capsule()
                     .strokeBorder(line, lineWidth: 1)
                     .frame(width: 34, height: 14)
+                    .offset(y: 6)
             }
         case .inAnApp:
             VStack(spacing: 4) {
@@ -70,16 +72,16 @@ struct V2SectionThumbnail: View {
             ZStack {
                 Circle()
                     .fill(V2Hue.ultramarine.color)
-                    .frame(width: 18, height: 18)
-                    .offset(x: -7, y: -5)
+                    .frame(width: 16, height: 16)
+                    .offset(y: -13)
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(Color.white.opacity(0.1))
                     .frame(width: 28, height: 20)
-                    .offset(x: 4, y: 4)
+                    .offset(y: 7)
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .strokeBorder(line, lineWidth: 1)
                     .frame(width: 28, height: 20)
-                    .offset(x: 4, y: 4)
+                    .offset(y: 7)
             }
         case .uikit:
             Grid(horizontalSpacing: 4, verticalSpacing: 4) {

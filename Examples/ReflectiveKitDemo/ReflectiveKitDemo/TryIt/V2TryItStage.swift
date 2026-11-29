@@ -5,6 +5,7 @@
 //  Created by Altan Koray Benli on 28.11.2026.
 //
 
+import ReflectiveKit
 import SwiftUI
 
 struct V2TryItStage: View {
@@ -19,7 +20,7 @@ struct V2TryItStage: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let diameter = (proxy.size.width * 0.24).rounded()
+            let diameter = (proxy.size.width * V2TryItLayout.disc).rounded()
             ZStack {
                 if isScripted, let motionStart {
                     TimelineView(.animation) { context in
@@ -33,7 +34,13 @@ struct V2TryItStage: View {
                 } else {
                     V2TryItDiscLayer(discs: $discs, size: proxy.size, diameter: diameter)
                 }
-                V2TryItGlass(isReflecting: isReflecting, width: (proxy.size.width * 0.74).rounded())
+                V2TryItGlass(
+                    isReflecting: isReflecting,
+                    size: CGSize(
+                        width: (proxy.size.width * V2TryItLayout.panelWidth).rounded(),
+                        height: (proxy.size.width * V2TryItLayout.panelHeight).rounded()
+                    )
+                )
                     .allowsHitTesting(false)
             }
         }
@@ -49,13 +56,13 @@ struct V2TryItStage: View {
 private struct V2TryItGlass: View {
 
     let isReflecting: Bool
-    let width: CGFloat
+    let size: CGSize
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: V2Radius.panel, style: .continuous)
         Color.clear
-            .frame(width: width, height: (width * 0.62).rounded())
-            .v2BlackGlass(in: shape, isReflecting: isReflecting)
+            .frame(width: size.width, height: size.height)
+            .v2BlackGlass(isReflecting ? V2Reflection.glass.edges([.top, .bottom]) : nil, in: shape)
             .accessibilityElement()
             .accessibilityLabel("Black glass panel")
     }
