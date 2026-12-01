@@ -8,7 +8,7 @@ First public release.
 
 ### Added
 
-- **SwiftUI.** `.reflective(...)` draws a live reflective rim on any view, in any `InsettableShape` (a `Capsule` by default). It has three overloads: by edges and style, by an explicit `Reflection?`, and by a `Bool`.
+- **SwiftUI.** `.reflective(...)` draws a live reflective rim on any view, in any `InsettableShape` (a `Capsule` by default). It has four overloads: by the environment defaults with an optional style, by edges and style, by an explicit `Reflection?`, and by a `Bool`.
 - **`ReflectiveEdge`**, the same rim as a standalone overlay view.
 - **`Reflection`**, a `Hashable`, `Sendable` value type:
   - edges, style, line width, bloom, sampling, lighting, edge reach, intensity and blend mode;
