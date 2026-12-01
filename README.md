@@ -790,7 +790,7 @@ Check whether Reduce Transparency is on. Also check that the reflection is visib
 
 ## Credits
 
-The effect started life on the tab bar and filter chips of an IPTV app by Altan Koray Benli. ReflectiveKit is that effect, rebuilt on public API and packaged for any app.
+The effect started life on the tab bar and filter chips of an IPTV app that Altan Koray Benli is still building. ReflectiveKit is that effect, rebuilt on public API and packaged for any app.
 
 ## License
 
