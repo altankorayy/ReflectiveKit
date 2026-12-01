@@ -29,10 +29,12 @@ MiniPlayer()
     .glassEffect(.clear, in: Capsule())
 ```
 
+<sub>`glassEffect` is iOS 26 and later. On iOS 17 and later, any material or colour works as the surface: see [Quick start](#quick-start).</sub>
+
 - **One modifier.** `.reflective()` works on any view and any `InsettableShape`.
 - **Light from around, not only behind.** Artwork beside a component lights the edge that faces it. Nothing has to scroll underneath. [Details](#light-from-around).
 - **Live.** It samples what is behind and around the view every frame: scrolling content, animations and video.
-- **Public API only.** It needs no private classes, selectors or KVC. [Details](#app-store-safety).
+- **Public API only.** Sampling needs no private classes, selectors or KVC. The experimental system integrations find system views by class name. [Details](#app-store-safety).
 - **Bring your own surface.** It works with Liquid Glass, materials and plain colours, on iOS 17 and later.
 - **UIKit too.** `view.addReflection()` reads the view's corner radius and keeps following it.
 - **Experimental system support.** One line each for the tab bar and navigation bar items. [Details](#system-components-experimental).
@@ -63,7 +65,7 @@ MiniPlayer()
 |---|---|
 | iOS | 17.0+ |
 | Xcode | 26 or later. The sources reference iOS 26 SDK symbols behind availability checks. |
-| Swift | Swift 6 language mode, `swift-tools-version: 6.0` |
+| Swift | Swift 6.2 toolchain (`swift-tools-version: 6.2`). The package builds in Swift 6 language mode and works in apps that use Swift 5 or Swift 6 mode. |
 | Dependencies | None |
 
 **Other platforms**
@@ -714,6 +716,7 @@ It uses no private classes, no selectors, no KVC, no subview access and no pause
 **The system integrations**
 - They follow their target with an adaptive display link: a few frames per second while searching, 10–20 fps when idle, and up to 120 fps briefly after the bar moves.
 - They pause when hidden and under Reduce Transparency.
+- A UIKit `UIBarButtonItem` without a custom view that is not on screen (for example, on a tab that is not selected) is looked for about once a second until it appears or its `reflection` is set to `nil`.
 
 **Not yet measured:** GPU cost on a physical device. Profile with Instruments if the rim covers large or numerous views.
 
