@@ -57,7 +57,7 @@ MiniPlayer()
 - [Known limitations](#known-limitations)
 - [Demo app](#demo-app)
 - [FAQ](#faq)
-- [Credits](#credits) · [License](#license)
+- [License](#license)
 
 ## Requirements
 
@@ -787,10 +787,6 @@ Yes. The backdrop capture sees `AVPlayerLayer` content, so rims over a playing v
 
 **Why does the rim not appear at all?**
 Check whether Reduce Transparency is on. Also check that the reflection is visible: `edges` is not empty, and `intensity` and `edgeReach` are above zero.
-
-## Credits
-
-The effect started life on the tab bar and filter chips of an IPTV app that Altan Koray Benli is still building. ReflectiveKit is that effect, rebuilt on public API and packaged for any app.
 
 ## License
 
