@@ -6,6 +6,7 @@
 //
 
 #if os(iOS)
+import SwiftUI
 import UIKit
 
 struct SystemReflectionTarget {
@@ -13,6 +14,7 @@ struct SystemReflectionTarget {
     let surface: SystemReflectionSurface
     var visibility: CGFloat = 1
     var requiresLowerHalf = true
+    var home: VerticalEdge = .bottom
 }
 
 struct SystemReflectionLocation {
@@ -20,12 +22,14 @@ struct SystemReflectionLocation {
     let targets: [SystemReflectionTarget]
     let yieldsToTouches: Bool
     var isTransitioning = false
+    var touchAnchor: UIView?
 }
 
 @MainActor
 enum SystemReflectionLocator {
 
     static let platterMarker = "PlatterView"
+    static let detachedPlatterMarker = "TabBarItemPlatterView"
     static let barBackgroundMarker = "BarBackground"
     static let itemPlatterMarkers = ["GlassInteractionView", "PlatterView"]
     static let itemWrapperMarker = "ItemWrapperView"
@@ -61,12 +65,14 @@ enum SystemReflectionLocator {
         guard bar.window != nil, !bar.isHidden, !isTabBarHidden(in: tabs) else { return nil }
         switch layout {
         case .glass:
-            let platters = bar.subviews.filter { matches($0, platterMarker) }
-            guard let platter = platters.first else { return nil }
+            guard let platter = tabPlatter(of: bar, below: tabs.view, idiom: tabs.traitCollection.userInterfaceIdiom) else {
+                return nil
+            }
             return SystemReflectionLocation(
                 bar: bar,
                 targets: [SystemReflectionTarget(view: platter, surface: .capsule)],
-                yieldsToTouches: true
+                yieldsToTouches: true,
+                touchAnchor: touchAnchor(for: platter, in: bar)
             )
         case .flat:
             guard let background = bar.subviews.first(where: { matches($0, barBackgroundMarker) }) else { return nil }
@@ -76,6 +82,24 @@ enum SystemReflectionLocator {
                 yieldsToTouches: false
             )
         }
+    }
+
+    static func tabPlatter(of bar: UIView, below host: UIView, idiom: UIUserInterfaceIdiom) -> UIView? {
+        if let attached = bar.subviews.first(where: { matches($0, platterMarker) }) { return attached }
+        guard idiom == .phone, let chrome = child(of: host, containing: bar) else { return nil }
+        return outermost(under: chrome, matching: detachedPlatterMarker)
+    }
+
+    static func touchAnchor(for platter: UIView, in bar: UIView) -> UIView {
+        platter.isDescendant(of: bar) ? bar : platter
+    }
+
+    private static func outermost(under view: UIView, matching marker: String) -> UIView? {
+        for subview in view.subviews {
+            if matches(subview, marker) { return subview }
+            if let found = outermost(under: subview, matching: marker) { return found }
+        }
+        return nil
     }
 
     private static func isTabBarHidden(in tabs: UITabBarController) -> Bool {
@@ -106,8 +130,7 @@ enum SystemReflectionLocator {
         var current = start.superview
         var steps = 0
         while let view = current, steps < ancestorLimit, !(view is UINavigationBar), !(view is UIToolbar), !(view is UIWindow) {
-            let name = String(describing: type(of: view))
-            if !name.contains(tabBarMarker), itemPlatterMarkers.contains(where: { name.contains($0) }),
+            if !matches(view, tabBarMarker), itemPlatterMarkers.contains(where: { matches(view, $0) }),
                SystemReflectionPlacement.isPlatterSized(view.bounds.size), bar(of: view) != nil {
                 return view
             }
@@ -154,7 +177,12 @@ enum SystemReflectionLocator {
         let navigation = sequence(first: bar as UIResponder) { $0.next }.lazy.compactMap { $0 as? UINavigationController }.first
         return SystemReflectionLocation(
             bar: bar,
-            targets: [SystemReflectionTarget(view: platter, surface: .capsule, requiresLowerHalf: false)],
+            targets: [SystemReflectionTarget(
+                view: platter,
+                surface: .capsule,
+                requiresLowerHalf: false,
+                home: bar is UIToolbar ? .bottom : .top
+            )],
             yieldsToTouches: true,
             isTransitioning: navigation?.transitionCoordinator != nil
         )
@@ -169,8 +197,14 @@ enum SystemReflectionLocator {
         return nil
     }
 
+    private static var typeNames: [ObjectIdentifier: String] = [:]
+
     static func matches(_ view: UIView, _ marker: String) -> Bool {
-        String(describing: type(of: view)).contains(marker)
+        let kind = ObjectIdentifier(type(of: view))
+        if let name = typeNames[kind] { return name.contains(marker) }
+        let name = String(describing: type(of: view))
+        typeNames[kind] = name
+        return name.contains(marker)
     }
 
     static func chain(from view: UIView, below host: UIView) -> [SystemReflectionLayer]? {

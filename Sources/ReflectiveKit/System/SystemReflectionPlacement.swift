@@ -42,6 +42,7 @@ nonisolated enum SystemReflectionPlacement {
     static let minimumExtent: CGFloat = 1
     static let platterHeights: ClosedRange<CGFloat> = 28...72
     static let sharedGlassInset: CGFloat = 2
+    static let uprightRatio: CGFloat = 1.5
 
     static func matches(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
         abs(lhs.minX - rhs.minX) < frameTolerance && abs(lhs.minY - rhs.minY) < frameTolerance
@@ -69,7 +70,11 @@ nonisolated enum SystemReflectionPlacement {
               frame.minX.isFinite, frame.minY.isFinite,
               frame.intersects(host)
         else { return false }
-        return !requiresLowerHalf || frame.midY > host.midY
+        return !requiresLowerHalf || isUpright(frame) || frame.midY > host.midY
+    }
+
+    static func isUpright(_ frame: CGRect) -> Bool {
+        frame.height > frame.width * uprightRatio
     }
 
     static func hasExtent(_ rect: CGRect) -> Bool {
@@ -87,9 +92,27 @@ nonisolated enum SystemReflectionPlacement {
         return max(leading, trailing) >= sharedGlassInset
     }
 
-    static func edges(_ requested: Edge.Set, on surface: SystemReflectionSurface) -> Edge.Set {
+    static func edges(
+        _ requested: Edge.Set,
+        on surface: SystemReflectionSurface,
+        frame: CGRect = .zero,
+        in host: CGRect = .zero,
+        home: VerticalEdge = .bottom,
+        isRightToLeft: Bool = false
+    ) -> Edge.Set {
         guard !requested.isEmpty else { return [] }
-        return surface == .rectangle ? .top : requested
+        guard surface == .capsule else { return .top }
+        let turns = quarterTurns(for: frame, in: host, home: home)
+        return ScreenSide.allCases
+            .filter { requested.contains($0.edge(isRightToLeft: isRightToLeft)) }
+            .reduce(into: Edge.Set()) { $0.insert($1.turned(by: turns).edge(isRightToLeft: false)) }
+    }
+
+    private static func quarterTurns(for frame: CGRect, in host: CGRect, home: VerticalEdge) -> Int {
+        guard isUpright(frame) else { return 0 }
+        let outer: ScreenSide = frame.midX > host.midX ? .right : .left
+        let docked: ScreenSide = home == .top ? .top : .bottom
+        return (outer.rawValue - docked.rawValue + ScreenSide.allCases.count) % ScreenSide.allCases.count
     }
 
     static func frame(_ frame: CGRect, on surface: SystemReflectionSurface) -> CGRect {
@@ -100,5 +123,30 @@ nonisolated enum SystemReflectionPlacement {
     static func isReparenting(from previous: ObjectIdentifier?, to current: ObjectIdentifier?) -> Bool {
         guard let previous else { return false }
         return previous != current
+    }
+
+    static func holdsPlacement(isReparenting: Bool, opacity: CGFloat?) -> Bool {
+        isReparenting && (opacity ?? 1) > 0
+    }
+}
+
+private nonisolated enum ScreenSide: Int, CaseIterable {
+    case top
+    case right
+    case bottom
+    case left
+
+    func turned(by quarterTurns: Int) -> ScreenSide {
+        let count = Self.allCases.count
+        return Self(rawValue: ((rawValue + quarterTurns) % count + count) % count) ?? self
+    }
+
+    func edge(isRightToLeft: Bool) -> Edge.Set {
+        switch self {
+        case .top: .top
+        case .bottom: .bottom
+        case .left: isRightToLeft ? .trailing : .leading
+        case .right: isRightToLeft ? .leading : .trailing
+        }
     }
 }

@@ -213,11 +213,14 @@ final class SystemReflectionInstaller: UIView {
         }
         guard let reflection = claims.current else { return }
         if location.yieldsToTouches {
-            if touches.view !== location.bar {
+            let anchor = location.touchAnchor ?? location.bar
+            if touches.view !== anchor {
+                touches.forgetTouches()
                 touches.view?.removeGestureRecognizer(touches)
-                location.bar.addGestureRecognizer(touches)
+                anchor.addGestureRecognizer(touches)
             }
         } else if touches.view != nil {
+            touches.forgetTouches()
             touches.view?.removeGestureRecognizer(touches)
         }
         if location.isTransitioning != isTransitioning {
@@ -256,15 +259,24 @@ final class SystemReflectionInstaller: UIView {
     ) -> Bool {
         let shown = target.view.layer.presentation() ?? target.view.layer
         let container = (shown.superlayer?.model()).map(ObjectIdentifier.init)
-        guard !slots.moveContainer(at: index, to: container) else { return true }
-        guard let chain = SystemReflectionLocator.chain(from: target.view, below: host) else {
+        let chainOpacity = SystemReflectionLocator.chain(from: target.view, below: host).map(SystemReflectionPlacement.opacity(of:))
+        let isReparenting = slots.moveContainer(at: index, to: container)
+        guard !SystemReflectionPlacement.holdsPlacement(isReparenting: isReparenting, opacity: chainOpacity) else { return true }
+        guard let chainOpacity else {
             overlay.isHidden = true
             return false
         }
         let frame = host.layer.convert(shown.bounds, from: shown)
         let isPlaceable = SystemReflectionPlacement.isPlaceable(frame, in: host.bounds, requiresLowerHalf: target.requiresLowerHalf)
-        let opacity = isPlaceable ? SystemReflectionPlacement.opacity(of: chain) * target.visibility : 0
-        let edges = SystemReflectionPlacement.edges(reflection.edges, on: target.surface)
+        let opacity = isPlaceable ? chainOpacity * target.visibility : 0
+        let edges = SystemReflectionPlacement.edges(
+            reflection.edges,
+            on: target.surface,
+            frame: frame,
+            in: host.bounds,
+            home: target.home,
+            isRightToLeft: host.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        )
         overlay.apply(reflection.edges(edges), on: target.surface)
         let hasFaded = abs(overlay.alpha - opacity) > SystemReflectionPlacement.opacityTolerance
         overlay.isHidden = opacity == 0

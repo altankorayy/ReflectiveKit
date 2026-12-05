@@ -198,5 +198,88 @@ struct SystemIntegrationTests {
         platter.addSubview(unwrapped)
         #expect(!SystemReflectionLocator.sharesGlass(platter, with: unwrapped))
     }
+
+    // MARK: - Detached tab bar
+
+    @Test("A capsule the system keeps outside the tab bar is found beside it by its full name, on a phone only and never in the content")
+    func detachedTabPlatter() {
+        let host = UIView()
+        let content = UIView()
+        let chrome = UIView()
+        let barGroup = UIView()
+        let bar = UIView()
+        let floatingBar = UIView()
+        let glass = UIView()
+        let platter = FakeTabBarItemPlatterView()
+        host.addSubview(content)
+        host.addSubview(chrome)
+        chrome.addSubview(floatingBar)
+        chrome.addSubview(barGroup)
+        barGroup.addSubview(bar)
+        floatingBar.addSubview(FakePlatterView())
+        floatingBar.addSubview(glass)
+        content.addSubview(FakeTabBarItemPlatterView())
+
+        #expect(SystemReflectionLocator.tabPlatter(of: bar, below: host, idiom: .phone) == nil)
+
+        glass.addSubview(platter)
+        platter.addSubview(FakeTabBarItemPlatterView())
+        #expect(SystemReflectionLocator.tabPlatter(of: bar, below: host, idiom: .phone) === platter)
+        #expect(SystemReflectionLocator.tabPlatter(of: bar, below: host, idiom: .pad) == nil)
+
+        let attached = FakePlatterView()
+        bar.addSubview(attached)
+        #expect(SystemReflectionLocator.tabPlatter(of: bar, below: host, idiom: .phone) === attached)
+        #expect(SystemReflectionLocator.tabPlatter(of: bar, below: host, idiom: .pad) === attached)
+    }
+
+    @Test("Touches are watched on the tab bar while it holds the capsule, and on the capsule itself when it does not")
+    func touchAnchorFollowsThePlatter() {
+        let bar = UIView()
+        let attached = UIView()
+        let detached = UIView()
+        bar.addSubview(attached)
+
+        #expect(SystemReflectionLocator.touchAnchor(for: attached, in: bar) === bar)
+        #expect(SystemReflectionLocator.touchAnchor(for: detached, in: bar) === detached)
+    }
+
+    @Test("A recogniser that is moved while a finger is down reports the touch as lifted, once")
+    func movedRecogniserLetsGoOfItsTouches() {
+        var changes: [Bool] = []
+        let recogniser = SystemReflectionTouchRecognizer { changes.append($0) }
+
+        recogniser.forgetTouches()
+        #expect(changes.isEmpty)
+
+        recogniser.touchesBegan([UITouch()], with: UIEvent())
+        recogniser.forgetTouches()
+        recogniser.forgetTouches()
+        #expect(changes == [true, false])
+    }
+
+    @Test("An overlay that lies inside an unsafe strip takes no insets, so its rim is never laid out narrower than the capsule")
+    func overlayTakesNoSafeAreaInsets() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let root = UIViewController()
+        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84)
+        window.rootViewController = root
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        let capsule = CGRect(x: root.view.bounds.maxX - 72, y: 100, width: 48, height: 162)
+        let plain = UIView(frame: capsule)
+        let overlay = SystemReflectionOverlay(reflection: reflection, surface: .capsule)
+        overlay.frame = capsule
+        root.view.addSubview(plain)
+        root.view.addSubview(overlay)
+        window.layoutIfNeeded()
+
+        #expect(plain.safeAreaInsets.right > 0)
+        #expect(overlay.safeAreaInsets == .zero)
+        #expect(overlay.subviews.allSatisfy { $0.safeAreaInsets == .zero })
+    }
 }
+
+private final class FakeTabBarItemPlatterView: UIView {}
 #endif
