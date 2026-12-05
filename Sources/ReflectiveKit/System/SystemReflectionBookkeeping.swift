@@ -77,7 +77,10 @@ nonisolated enum SystemReflectionStacking: Hashable, Sendable {
     case insertAboveBar
     case addToFront
 
-    static func action(overlayIndex: Int?, barIndex: Int?) -> SystemReflectionStacking {
+    static let raisedDepth: CGFloat = 1
+
+    static func action(overlayIndex: Int?, barIndex: Int?, barRaisesItself: Bool = false) -> SystemReflectionStacking {
+        if barRaisesItself { return overlayIndex == nil ? .addToFront : .keep }
         guard let overlayIndex else { return barIndex == nil ? .addToFront : .insertAboveBar }
         guard let barIndex else { return .keep }
         return overlayIndex > barIndex ? .keep : .insertAboveBar

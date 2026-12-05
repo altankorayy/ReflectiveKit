@@ -248,7 +248,7 @@ final class SystemBarItemClaimant {
     }
 
     private func isItemOnTop(of platter: UIView) -> Bool {
-        guard let item, let bar = SystemReflectionLocator.bar(of: platter) as? UINavigationBar else { return true }
+        guard let item, let bar = SystemReflectionLocator.navigationBar(of: platter) else { return true }
         guard let top = bar.topItem else { return false }
         return Self.shownItems(of: top).contains { $0 === item }
     }
