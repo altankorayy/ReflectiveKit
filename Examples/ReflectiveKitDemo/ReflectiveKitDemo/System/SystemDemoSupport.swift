@@ -22,6 +22,7 @@ enum SystemDemoConfig {
     static var hideAfter: Double? { seconds("hideLater") }
     static var dumpAfter: Double? { seconds("dump") }
     static var pushHidesBar: Bool { defaults.bool(forKey: "pushHidesBar") }
+    static var showsItems: Bool { defaults.bool(forKey: "items") }
     static var appliesOutside: Bool { defaults.bool(forKey: "outside") }
     static var hidesSharedBackground: Bool { defaults.string(forKey: "shared") == "hidden" }
     static var scheme: UIUserInterfaceStyle {

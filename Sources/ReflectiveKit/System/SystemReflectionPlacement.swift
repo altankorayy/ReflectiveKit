@@ -43,6 +43,7 @@ nonisolated enum SystemReflectionPlacement {
     static let platterHeights: ClosedRange<CGFloat> = 28...72
     static let sharedGlassInset: CGFloat = 2
     static let uprightRatio: CGFloat = 1.5
+    static let uprightPlatterLimit: CGFloat = 480
 
     static func matches(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
         abs(lhs.minX - rhs.minX) < frameTolerance && abs(lhs.minY - rhs.minY) < frameTolerance
@@ -84,7 +85,7 @@ nonisolated enum SystemReflectionPlacement {
 
     static func isPlatterSized(_ size: CGSize) -> Bool {
         if platterHeights.contains(size.height), size.width >= size.height * 0.8 { return true }
-        return platterHeights.contains(size.width) && isUpright(CGRect(origin: .zero, size: size))
+        return platterHeights.contains(size.width) && size.height > size.width && size.height <= uprightPlatterLimit
     }
 
     static func hasSharedGlass(content: CGRect, in platter: CGRect) -> Bool {

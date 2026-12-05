@@ -172,8 +172,28 @@ enum SystemReflectionLocator {
     }
 
     static func isNavigationPocket(_ view: UIView) -> Bool {
-        matches(view, floatingBarMarker) && view.superview?.next is UINavigationController
-            && view.subviews.contains { matches($0, verticalPocketMarker) }
+        guard matches(view, floatingBarMarker), view.subviews.contains(where: { matches($0, verticalPocketMarker) }) else {
+            return false
+        }
+        let owner = owner(of: view)
+        return owner is UINavigationController || owner is UITabBarController
+    }
+
+    static func navigation(owning pocket: UIView) -> UINavigationController? {
+        switch owner(of: pocket) {
+        case let navigation as UINavigationController: navigation
+        case let tabs as UITabBarController: tabs.selectedViewController.flatMap(firstNavigation(in:))
+        default: nil
+        }
+    }
+
+    private static func owner(of view: UIView) -> UIViewController? {
+        sequence(first: view as UIResponder) { $0.next }.lazy.compactMap { $0 as? UIViewController }.first
+    }
+
+    private static func firstNavigation(in controller: UIViewController) -> UINavigationController? {
+        if let navigation = controller as? UINavigationController { return navigation }
+        return controller.children.lazy.compactMap(firstNavigation(in:)).first
     }
 
     private static func holdsInPocket(_ view: UIView, _ bar: UIView) -> Bool {
@@ -186,7 +206,7 @@ enum SystemReflectionLocator {
         guard let bar = bar(of: platter) else { return nil }
         if let navigationBar = bar as? UINavigationBar { return navigationBar }
         guard isNavigationPocket(bar) else { return nil }
-        return (bar.superview?.next as? UINavigationController)?.navigationBar
+        return navigation(owning: bar)?.navigationBar
     }
 
     static func barHost(of platter: UIView) -> UIView? {
@@ -198,7 +218,10 @@ enum SystemReflectionLocator {
               SystemReflectionPlacement.isPlatterSized(platter.bounds.size),
               let bar = bar(of: platter), !bar.isHidden
         else { return nil }
-        let navigation = sequence(first: bar as UIResponder) { $0.next }.lazy.compactMap { $0 as? UINavigationController }.first
+        let isPocket = isNavigationPocket(bar)
+        let navigation = isPocket
+            ? navigation(owning: bar)
+            : sequence(first: bar as UIResponder) { $0.next }.lazy.compactMap { $0 as? UINavigationController }.first
         return SystemReflectionLocation(
             bar: bar,
             targets: [SystemReflectionTarget(
@@ -206,11 +229,11 @@ enum SystemReflectionLocator {
                 surface: .capsule,
                 requiresLowerHalf: false,
                 home: bar is UIToolbar ? .bottom : .top,
-                standsUpright: isNavigationPocket(bar) ? true : nil
+                standsUpright: isPocket ? true : nil
             )],
             yieldsToTouches: true,
             isTransitioning: navigation?.transitionCoordinator != nil,
-            barRaisesItself: isNavigationPocket(bar)
+            barRaisesItself: isPocket
         )
     }
 

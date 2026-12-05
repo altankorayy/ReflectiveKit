@@ -140,6 +140,10 @@ struct SystemReflectionPlacementTests {
         #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 60)))
         #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 20, height: 100)))
         #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 106, height: 440)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 61)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 66)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 72)))
+        #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 2000)))
     }
 
     @Test("An upright tab bar is placed wherever it stands; a flat one still needs the lower half")
