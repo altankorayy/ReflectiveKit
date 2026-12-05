@@ -2,6 +2,17 @@
 
 All notable changes to ReflectiveKit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **iPhone Duo.** The system integrations now work when the iPhone Duo stands its bars upright beside the content:
+  - the tab bar rim finds the glass capsule the system keeps outside `UITabBar`, and lights the side that faces the content;
+  - navigation bar items that move into the upright side pocket keep their rim there, in SwiftUI and UIKit, instead of falling back to the item content's bounds;
+  - the edges you ask for are read as if the bar lay flat, and turned with it.
+- The system rim no longer narrows inside the unsafe strip beside a side bar, and goes out with a tab bar that hides while it moves to a new container.
+- Moving the touch watcher to another view while a finger is down no longer leaves the rim dimmed.
+
 ## [0.1.0] - 2026-12-01
 
 First public release.

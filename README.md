@@ -302,6 +302,7 @@ struct NowPlayingPage: View {
 **What gets the rim**
 - **iOS 26 and later:** the floating glass capsule, with the edges you ask for.
 - **iOS 17–18:** the top edge of the flat bar, whatever edges you ask for.
+- **iPhone Duo:** when the capsule stands upright beside the content, the edges turn with it, so `.top` lights the side that faces the content.
 - **Never:** the iPad top tab bar in regular width, a hidden tab bar, or Mac Catalyst and iPad apps on Mac.
 
 On iOS 26 the rim fades out while a finger is on the bar and returns afterwards.
@@ -330,6 +331,7 @@ NavigationStack {
 
 **What gets the rim**
 - **iOS 26 and later:** the system glass platter behind the item. Items grouped on one platter share one rim. The rim fades out during touches and push/pop transitions.
+- **iPhone Duo:** trailing items that move into the upright pocket beside the content keep their rim there, with the edges turned so `.bottom` lights the side that faces the content.
 - **Fallback:** iOS 17–18 has no glass platter, so the rim falls back to the item content's own bounds, in the `in:` shape. The same fallback applies on iOS 26 when an item hides the shared background, and always under Mac Catalyst and in iPad apps on Mac.
 
 The fallback shape defaults to `Capsule()`. Icon-only items look best with a circle:

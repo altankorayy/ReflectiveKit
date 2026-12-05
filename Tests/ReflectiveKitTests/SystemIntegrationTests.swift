@@ -279,7 +279,75 @@ struct SystemIntegrationTests {
         #expect(overlay.safeAreaInsets == .zero)
         #expect(overlay.subviews.allSatisfy { $0.safeAreaInsets == .zero })
     }
+
+    // MARK: - Navigation pocket
+
+    @Test("Items a navigation controller moves into its upright side pocket are found, oriented and watched there")
+    func navigationPocketItems() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        window.rootViewController = navigation
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        let pocket = FakeFloatingBarContainerView(frame: navigation.view.bounds)
+        let platter = FakeGlassInteractionView(frame: CGRect(x: 394, y: 174, width: 48, height: 100))
+        let slot = FakeCorePlatformViewHost(frame: CGRect(x: 5, y: 5, width: 38, height: 38))
+        let start = UIView(frame: slot.bounds)
+        navigation.view.addSubview(pocket)
+        pocket.addSubview(platter)
+        platter.addSubview(slot)
+        slot.addSubview(start)
+        #expect(!SystemReflectionLocator.isNavigationPocket(pocket))
+        #expect(SystemReflectionLocator.bar(of: start) == nil)
+
+        pocket.insertSubview(FakeVerticalBarPocketView(frame: CGRect(x: 411, y: 0, width: 55, height: 678)), at: 0)
+        #expect(SystemReflectionLocator.isNavigationPocket(pocket))
+        #expect(SystemReflectionLocator.bar(of: start) === pocket)
+        #expect(SystemReflectionLocator.navigationBar(of: platter) === navigation.navigationBar)
+        #expect(SystemReflectionLocator.barHost(of: platter) === navigation.view)
+        #expect(SystemReflectionLocator.sharesGlass(platter, with: start))
+        guard SystemReflectionLocator.supportsItemPlatters else { return }
+        #expect(SystemReflectionLocator.itemPlatter(above: start) === platter)
+
+        let location = try #require(SystemReflectionLocator.platterLocation(of: platter))
+        let target = try #require(location.targets.first)
+        #expect(location.bar === pocket)
+        #expect(location.touchAnchor == nil)
+        #expect(location.barRaisesItself)
+        #expect(target.home == .top)
+        #expect(target.standsUpright == true)
+
+        let flatPlatter = FakeGlassInteractionView(frame: CGRect(x: 120, y: 600, width: 226, height: 48))
+        let flatStart = UIView(frame: CGRect(x: 4, y: 4, width: 40, height: 40))
+        pocket.addSubview(flatPlatter)
+        flatPlatter.addSubview(flatStart)
+        #expect(SystemReflectionLocator.bar(of: flatStart) == nil)
+        #expect(SystemReflectionLocator.itemPlatter(above: flatStart) == nil)
+    }
+
+    @Test("A floating bar that no navigation controller owns, like the tab bar's, is not a navigation pocket")
+    func floatingBarOutsideNavigation() {
+        let tabs = UITabBarController()
+        tabs.loadViewIfNeeded()
+        let chrome = UIView()
+        let floating = FakeFloatingBarContainerView()
+        tabs.view.addSubview(chrome)
+        chrome.addSubview(floating)
+        floating.addSubview(FakeVerticalBarPocketView())
+
+        #expect(!SystemReflectionLocator.isNavigationPocket(floating))
+        let platter = FakeGlassInteractionView(frame: CGRect(x: 0, y: 0, width: 48, height: 162))
+        floating.addSubview(platter)
+        let start = UIView()
+        platter.addSubview(start)
+        #expect(SystemReflectionLocator.itemPlatter(above: start) == nil)
+    }
 }
 
 private final class FakeTabBarItemPlatterView: UIView {}
+private final class FakeFloatingBarContainerView: UIView {}
+private final class FakeGlassInteractionView: UIView {}
+private final class FakeCorePlatformViewHost: UIView {}
+private final class FakeVerticalBarPocketView: UIView {}
 #endif

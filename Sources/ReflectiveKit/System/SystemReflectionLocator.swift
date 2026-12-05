@@ -15,6 +15,7 @@ struct SystemReflectionTarget {
     var visibility: CGFloat = 1
     var requiresLowerHalf = true
     var home: VerticalEdge = .bottom
+    var standsUpright: Bool?
 }
 
 struct SystemReflectionLocation {
@@ -23,6 +24,7 @@ struct SystemReflectionLocation {
     let yieldsToTouches: Bool
     var isTransitioning = false
     var touchAnchor: UIView?
+    var barRaisesItself = false
 }
 
 @MainActor
@@ -32,7 +34,9 @@ enum SystemReflectionLocator {
     static let detachedPlatterMarker = "TabBarItemPlatterView"
     static let barBackgroundMarker = "BarBackground"
     static let itemPlatterMarkers = ["GlassInteractionView", "PlatterView"]
-    static let itemWrapperMarker = "ItemWrapperView"
+    static let itemWrapperMarkers = ["ItemWrapperView", "CorePlatformViewHost"]
+    static let floatingBarMarker = "FloatingBarContainerView"
+    static let verticalPocketMarker = "VerticalBarPocket"
     static let platterGlassMarker = "PlatterGlassView"
     static let tabBarMarker = "TabBar"
     static let ancestorLimit = 16
@@ -129,7 +133,8 @@ enum SystemReflectionLocator {
         guard supportsItemPlatters else { return nil }
         var current = start.superview
         var steps = 0
-        while let view = current, steps < ancestorLimit, !(view is UINavigationBar), !(view is UIToolbar), !(view is UIWindow) {
+        while let view = current, steps < ancestorLimit, !(view is UINavigationBar), !(view is UIToolbar), !(view is UIWindow),
+              !isNavigationPocket(view) {
             if !matches(view, tabBarMarker), itemPlatterMarkers.contains(where: { matches(view, $0) }),
                SystemReflectionPlacement.isPlatterSized(view.bounds.size), bar(of: view) != nil {
                 return view
@@ -145,7 +150,7 @@ enum SystemReflectionLocator {
         var content: CGRect?
         while let view = current, view !== platter {
             if matches(view, platterGlassMarker), view.layer.cornerRadius <= 0 { return false }
-            if content == nil, matches(view, itemWrapperMarker) {
+            if content == nil, itemWrapperMarkers.contains(where: { matches(view, $0) }) {
                 content = view.convert(view.bounds, to: platter)
             }
             current = view.superview
@@ -159,10 +164,29 @@ enum SystemReflectionLocator {
         var steps = 0
         while let candidate = current, steps < ancestorLimit {
             if candidate is UINavigationBar || candidate is UIToolbar { return candidate }
+            if isNavigationPocket(candidate) { return holdsInPocket(view, candidate) ? candidate : nil }
             current = candidate.superview
             steps += 1
         }
         return nil
+    }
+
+    static func isNavigationPocket(_ view: UIView) -> Bool {
+        matches(view, floatingBarMarker) && view.superview?.next is UINavigationController
+            && view.subviews.contains { matches($0, verticalPocketMarker) }
+    }
+
+    private static func holdsInPocket(_ view: UIView, _ bar: UIView) -> Bool {
+        guard let pocket = bar.subviews.first(where: { matches($0, verticalPocketMarker) }) else { return false }
+        let frame = view.convert(view.bounds, to: bar)
+        return (pocket.frame.minX...pocket.frame.maxX).contains(frame.midX)
+    }
+
+    static func navigationBar(of platter: UIView) -> UINavigationBar? {
+        guard let bar = bar(of: platter) else { return nil }
+        if let navigationBar = bar as? UINavigationBar { return navigationBar }
+        guard isNavigationPocket(bar) else { return nil }
+        return (bar.superview?.next as? UINavigationController)?.navigationBar
     }
 
     static func barHost(of platter: UIView) -> UIView? {
@@ -181,10 +205,12 @@ enum SystemReflectionLocator {
                 view: platter,
                 surface: .capsule,
                 requiresLowerHalf: false,
-                home: bar is UIToolbar ? .bottom : .top
+                home: bar is UIToolbar ? .bottom : .top,
+                standsUpright: isNavigationPocket(bar) ? true : nil
             )],
             yieldsToTouches: true,
-            isTransitioning: navigation?.transitionCoordinator != nil
+            isTransitioning: navigation?.transitionCoordinator != nil,
+            barRaisesItself: isNavigationPocket(bar)
         )
     }
 

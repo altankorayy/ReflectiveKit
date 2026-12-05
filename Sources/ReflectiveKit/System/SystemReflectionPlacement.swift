@@ -83,7 +83,8 @@ nonisolated enum SystemReflectionPlacement {
     }
 
     static func isPlatterSized(_ size: CGSize) -> Bool {
-        platterHeights.contains(size.height) && size.width >= size.height * 0.8
+        if platterHeights.contains(size.height), size.width >= size.height * 0.8 { return true }
+        return platterHeights.contains(size.width) && isUpright(CGRect(origin: .zero, size: size))
     }
 
     static func hasSharedGlass(content: CGRect, in platter: CGRect) -> Bool {
@@ -98,18 +99,18 @@ nonisolated enum SystemReflectionPlacement {
         frame: CGRect = .zero,
         in host: CGRect = .zero,
         home: VerticalEdge = .bottom,
+        standsUpright: Bool? = nil,
         isRightToLeft: Bool = false
     ) -> Edge.Set {
         guard !requested.isEmpty else { return [] }
         guard surface == .capsule else { return .top }
-        let turns = quarterTurns(for: frame, in: host, home: home)
+        let turns = (standsUpright ?? isUpright(frame)) ? quarterTurns(for: frame, in: host, home: home) : 0
         return ScreenSide.allCases
             .filter { requested.contains($0.edge(isRightToLeft: isRightToLeft)) }
             .reduce(into: Edge.Set()) { $0.insert($1.turned(by: turns).edge(isRightToLeft: false)) }
     }
 
     private static func quarterTurns(for frame: CGRect, in host: CGRect, home: VerticalEdge) -> Int {
-        guard isUpright(frame) else { return 0 }
         let outer: ScreenSide = frame.midX > host.midX ? .right : .left
         let docked: ScreenSide = home == .top ? .top : .bottom
         return (outer.rawValue - docked.rawValue + ScreenSide.allCases.count) % ScreenSide.allCases.count
