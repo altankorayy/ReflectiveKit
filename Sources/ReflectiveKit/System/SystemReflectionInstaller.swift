@@ -213,18 +213,21 @@ final class SystemReflectionInstaller: UIView {
         }
         guard let reflection = claims.current else { return }
         if location.yieldsToTouches {
-            if touches.view !== location.bar {
+            let anchor = location.touchAnchor ?? location.bar
+            if touches.view !== anchor {
+                touches.forgetTouches()
                 touches.view?.removeGestureRecognizer(touches)
-                location.bar.addGestureRecognizer(touches)
+                anchor.addGestureRecognizer(touches)
             }
         } else if touches.view != nil {
+            touches.forgetTouches()
             touches.view?.removeGestureRecognizer(touches)
         }
         if location.isTransitioning != isTransitioning {
             isTransitioning = location.isTransitioning
             updateLit(duration: isTransitioning ? Self.yieldDuration : Self.returnDuration)
         }
-        prepareOverlays(count: location.targets.count, reflection: reflection, in: host, above: location.bar)
+        prepareOverlays(count: location.targets.count, reflection: reflection, in: host, for: location)
         var isChanging = isTransitioning
         for (index, target) in location.targets.enumerated() where slots.mayPlace {
             guard let overlay = slots.overlay(at: index) else { break }
@@ -256,15 +259,25 @@ final class SystemReflectionInstaller: UIView {
     ) -> Bool {
         let shown = target.view.layer.presentation() ?? target.view.layer
         let container = (shown.superlayer?.model()).map(ObjectIdentifier.init)
-        guard !slots.moveContainer(at: index, to: container) else { return true }
-        guard let chain = SystemReflectionLocator.chain(from: target.view, below: host) else {
+        let chainOpacity = SystemReflectionLocator.chain(from: target.view, below: host).map(SystemReflectionPlacement.opacity(of:))
+        let isReparenting = slots.moveContainer(at: index, to: container)
+        guard !SystemReflectionPlacement.holdsPlacement(isReparenting: isReparenting, opacity: chainOpacity) else { return true }
+        guard let chainOpacity else {
             overlay.isHidden = true
             return false
         }
         let frame = host.layer.convert(shown.bounds, from: shown)
         let isPlaceable = SystemReflectionPlacement.isPlaceable(frame, in: host.bounds, requiresLowerHalf: target.requiresLowerHalf)
-        let opacity = isPlaceable ? SystemReflectionPlacement.opacity(of: chain) * target.visibility : 0
-        let edges = SystemReflectionPlacement.edges(reflection.edges, on: target.surface)
+        let opacity = isPlaceable ? chainOpacity * target.visibility : 0
+        let edges = SystemReflectionPlacement.edges(
+            reflection.edges,
+            on: target.surface,
+            frame: frame,
+            in: host.bounds,
+            home: target.home,
+            standsUpright: target.standsUpright,
+            isRightToLeft: host.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        )
         overlay.apply(reflection.edges(edges), on: target.surface)
         let hasFaded = abs(overlay.alpha - opacity) > SystemReflectionPlacement.opacityTolerance
         overlay.isHidden = opacity == 0
@@ -275,7 +288,7 @@ final class SystemReflectionInstaller: UIView {
         return hasMoved || hasFaded
     }
 
-    private func prepareOverlays(count: Int, reflection: Reflection, in host: UIView, above bar: UIView) {
+    private func prepareOverlays(count: Int, reflection: Reflection, in host: UIView, for location: SystemReflectionLocation) {
         let fresh = (0..<slots.shortfall(to: count)).map { _ in
             let overlay = SystemReflectionOverlay(reflection: reflection, surface: .capsule)
             overlay.setLit(isShownLit, duration: 0)
@@ -283,13 +296,15 @@ final class SystemReflectionInstaller: UIView {
         }
         let removed = slots.resize(to: count, adding: fresh)
         removed.forEach { $0.removeFromSuperview() }
-        let barChild = SystemReflectionLocator.child(of: host, containing: bar)
+        let barChild = SystemReflectionLocator.child(of: host, containing: location.bar)
+        let depth = location.barRaisesItself ? SystemReflectionStacking.raisedDepth : 0
         let subviews = host.subviews
         let barIndex = barChild.flatMap { child in subviews.firstIndex { $0 === child } }
         let overlays = slots.overlays
         for overlay in overlays {
+            if overlay.layer.zPosition != depth { overlay.layer.zPosition = depth }
             let overlayIndex = overlay.superview === host ? subviews.firstIndex { $0 === overlay } : nil
-            switch SystemReflectionStacking.action(overlayIndex: overlayIndex, barIndex: barIndex) {
+            switch SystemReflectionStacking.action(overlayIndex: overlayIndex, barIndex: barIndex, barRaisesItself: location.barRaisesItself) {
             case .keep:
                 continue
             case .insertAboveBar:

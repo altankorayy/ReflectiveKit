@@ -88,6 +88,96 @@ struct SystemReflectionPlacementTests {
         #expect(SystemReflectionPlacement.edges([], on: .capsule) == [])
     }
 
+    @Test("An upright capsule turns the requested edges so the one that faced the content still faces it")
+    func uprightCapsuleEdges() {
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let rightTabBar = CGRect(x: 394, y: 492, width: 48, height: 162)
+        let leftTabBar = CGRect(x: 24, y: 492, width: 48, height: 162)
+        let rightItems = CGRect(x: 394, y: 174, width: 48, height: 100)
+
+        #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: rightTabBar, in: foldedWindow) == .leading)
+        #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: leftTabBar, in: foldedWindow) == .trailing)
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: rightTabBar, in: foldedWindow) == .trailing)
+        #expect(SystemReflectionPlacement.edges(.trailing, on: .capsule, frame: rightTabBar, in: foldedWindow) == .bottom)
+        #expect(SystemReflectionPlacement.edges(.all, on: .capsule, frame: rightTabBar, in: foldedWindow) == .all)
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: rightItems, in: foldedWindow, home: .top) == .leading)
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .rectangle, frame: rightTabBar, in: foldedWindow) == .top)
+    }
+
+    @Test("On an upright bar the leading end is always the first item's end at the top, whatever the side, bar or direction")
+    func uprightBarEnds() {
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let rightTabBar = CGRect(x: 394, y: 492, width: 48, height: 162)
+        let leftTabBar = CGRect(x: 24, y: 492, width: 48, height: 162)
+        let rightItems = CGRect(x: 394, y: 174, width: 48, height: 100)
+
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightTabBar, in: foldedWindow) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: leftTabBar, in: foldedWindow) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightItems, in: foldedWindow, home: .top) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightTabBar, in: foldedWindow, isRightToLeft: true) == .top)
+        #expect(SystemReflectionPlacement.edges(.trailing, on: .capsule, frame: rightItems, in: foldedWindow, home: .top, isRightToLeft: true) == .bottom)
+        #expect(SystemReflectionPlacement.edges([.top, .leading], on: .capsule, frame: rightTabBar, in: foldedWindow) == [.leading, .top])
+    }
+
+    @Test("Requested sides are read in the host's direction and handed to a left-to-right rim")
+    func rightToLeftEdges() {
+        let bottomCapsule = CGRect(x: 83, y: 873, width: 274, height: 62)
+        let rightTabBar = CGRect(x: 394, y: 492, width: 48, height: 162)
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: bottomCapsule, in: host, isRightToLeft: true) == .trailing)
+        #expect(SystemReflectionPlacement.edges([.top, .trailing], on: .capsule, frame: bottomCapsule, in: host, isRightToLeft: true) == [.top, .leading])
+        #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: rightTabBar, in: foldedWindow, isRightToLeft: true) == .leading)
+    }
+
+    @Test("Only a capsule clearly taller than wide is upright, so a round or squarish platter keeps its edges")
+    func uprightness() {
+        #expect(SystemReflectionPlacement.isUpright(CGRect(x: 0, y: 0, width: 48, height: 162)))
+        #expect(SystemReflectionPlacement.isUpright(CGRect(x: 0, y: 0, width: 48, height: 100)))
+        #expect(!SystemReflectionPlacement.isUpright(CGRect(x: 0, y: 0, width: 48, height: 48)))
+        #expect(!SystemReflectionPlacement.isUpright(CGRect(x: 0, y: 0, width: 44, height: 52)))
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: CGRect(x: 400, y: 20, width: 44, height: 52), in: host, home: .top) == .bottom)
+    }
+
+    @Test("A bar known to stand upright turns its edges even on a round platter, and a flat one never turns")
+    func uprightByBar() {
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let roundPocket = CGRect(x: 394, y: 234, width: 48, height: 48)
+        let rightTabBar = CGRect(x: 394, y: 492, width: 48, height: 162)
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: roundPocket, in: foldedWindow, home: .top, standsUpright: true) == .leading)
+        #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: roundPocket, in: foldedWindow, home: .top) == .bottom)
+        #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: rightTabBar, in: foldedWindow, standsUpright: false) == .top)
+    }
+
+    @Test("Upright platters of bar width count as item platters, as the iPhone Duo's side pocket draws them")
+    func uprightPlatterSize() {
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 100)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 60)))
+        #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 20, height: 100)))
+        #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 106, height: 440)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 61)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 66)))
+        #expect(SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 72)))
+        #expect(!SystemReflectionPlacement.isPlatterSized(CGSize(width: 48, height: 2000)))
+    }
+
+    @Test("An upright tab bar is placed wherever it stands; a flat one still needs the lower half")
+    func uprightPlaceability() {
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let centredSideBar = CGRect(x: 394, y: 200, width: 48, height: 162)
+        let topTabBar = CGRect(x: 116, y: 32, width: 234, height: 44)
+        #expect(SystemReflectionPlacement.isPlaceable(centredSideBar, in: foldedWindow))
+        #expect(!SystemReflectionPlacement.isPlaceable(topTabBar, in: foldedWindow))
+    }
+
+    @Test("A re-parenting capsule holds its rim only while it is visible, or while its chain cannot be read")
+    func holdingPlacement() {
+        #expect(SystemReflectionPlacement.holdsPlacement(isReparenting: true, opacity: 1))
+        #expect(SystemReflectionPlacement.holdsPlacement(isReparenting: true, opacity: nil))
+        #expect(!SystemReflectionPlacement.holdsPlacement(isReparenting: true, opacity: 0))
+        #expect(!SystemReflectionPlacement.holdsPlacement(isReparenting: false, opacity: 1))
+    }
+
     @Test("Flat bars overhang the screen sideways so their side strokes stay off-screen")
     func flatOverhang() {
         let bar = CGRect(x: 0, y: 873, width: 440, height: 83)
@@ -386,6 +476,13 @@ struct SystemReflectionBookkeepingTests {
         #expect(SystemReflectionStacking.action(overlayIndex: nil, barIndex: 2) == .insertAboveBar)
         #expect(SystemReflectionStacking.action(overlayIndex: nil, barIndex: nil) == .addToFront)
         #expect(SystemReflectionStacking.action(overlayIndex: 0, barIndex: nil) == .keep)
+    }
+
+    @Test("Above a bar that raises itself, an overlay is added once and then left where it is, so it never fights the system")
+    func stackingAboveSelfRaisingBar() {
+        #expect(SystemReflectionStacking.action(overlayIndex: nil, barIndex: 4, barRaisesItself: true) == .addToFront)
+        #expect(SystemReflectionStacking.action(overlayIndex: 1, barIndex: 4, barRaisesItself: true) == .keep)
+        #expect(SystemReflectionStacking.action(overlayIndex: 5, barIndex: 4, barRaisesItself: true) == .keep)
     }
 
     @Test("Claims are revalidated at most four times a second, and a forced check never repeats within one tick")

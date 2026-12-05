@@ -52,6 +52,16 @@ struct SystemTabViewScene: View {
                             .toolbar(SystemDemoConfig.pushHidesBar ? .hidden : .automatic, for: .tabBar)
                     }
                     .toolbar(hidesBar ? .hidden : .automatic, for: .tabBar)
+                    .toolbar {
+                        if SystemDemoConfig.showsItems {
+                            ToolbarItemGroup(placement: .topBarTrailing) {
+                                Button {} label: { Image(systemName: "plus") }
+                                    .reflectiveBarItem(.rim.edges(.bottom))
+                                Button {} label: { Image(systemName: "ellipsis") }
+                                    .reflectiveBarItem(.rim.edges(.bottom))
+                            }
+                        }
+                    }
                     .reflectiveTabBar(isReflecting && !SystemDemoConfig.appliesOutside ? .rim.edges(.top) : nil)
             }
             .tabItem { Label("Home", systemImage: "house.fill") }
@@ -118,6 +128,12 @@ struct UIKitTabBarScene: UIViewControllerRepresentable {
         tabs.viewControllers = symbols.map { title, symbol in
             let content = UIKitGridController()
             content.title = title
+            if SystemDemoConfig.showsItems {
+                let add = UIBarButtonItem(systemItem: .add)
+                let more = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), style: .plain, target: nil, action: nil)
+                [add, more].forEach { $0.reflection = .rim.edges(.bottom) }
+                content.navigationItem.rightBarButtonItems = [more, add]
+            }
             let navigation = UINavigationController(rootViewController: content)
             navigation.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: symbol), tag: 0)
             return navigation

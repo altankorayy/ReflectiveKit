@@ -42,6 +42,8 @@ nonisolated enum SystemReflectionPlacement {
     static let minimumExtent: CGFloat = 1
     static let platterHeights: ClosedRange<CGFloat> = 28...72
     static let sharedGlassInset: CGFloat = 2
+    static let uprightRatio: CGFloat = 1.5
+    static let uprightPlatterLimit: CGFloat = 480
 
     static func matches(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
         abs(lhs.minX - rhs.minX) < frameTolerance && abs(lhs.minY - rhs.minY) < frameTolerance
@@ -69,7 +71,11 @@ nonisolated enum SystemReflectionPlacement {
               frame.minX.isFinite, frame.minY.isFinite,
               frame.intersects(host)
         else { return false }
-        return !requiresLowerHalf || frame.midY > host.midY
+        return !requiresLowerHalf || isUpright(frame) || frame.midY > host.midY
+    }
+
+    static func isUpright(_ frame: CGRect) -> Bool {
+        frame.height > frame.width * uprightRatio
     }
 
     static func hasExtent(_ rect: CGRect) -> Bool {
@@ -78,7 +84,8 @@ nonisolated enum SystemReflectionPlacement {
     }
 
     static func isPlatterSized(_ size: CGSize) -> Bool {
-        platterHeights.contains(size.height) && size.width >= size.height * 0.8
+        if platterHeights.contains(size.height), size.width >= size.height * 0.8 { return true }
+        return platterHeights.contains(size.width) && size.height > size.width && size.height <= uprightPlatterLimit
     }
 
     static func hasSharedGlass(content: CGRect, in platter: CGRect) -> Bool {
@@ -87,9 +94,37 @@ nonisolated enum SystemReflectionPlacement {
         return max(leading, trailing) >= sharedGlassInset
     }
 
-    static func edges(_ requested: Edge.Set, on surface: SystemReflectionSurface) -> Edge.Set {
+    static func edges(
+        _ requested: Edge.Set,
+        on surface: SystemReflectionSurface,
+        frame: CGRect = .zero,
+        in host: CGRect = .zero,
+        home: VerticalEdge = .bottom,
+        standsUpright: Bool? = nil,
+        isRightToLeft: Bool = false
+    ) -> Edge.Set {
         guard !requested.isEmpty else { return [] }
-        return surface == .rectangle ? .top : requested
+        guard surface == .capsule else { return .top }
+        guard standsUpright ?? isUpright(frame) else {
+            return isRightToLeft ? mirrored(requested) : requested
+        }
+        let inner: Edge.Set = frame.midX > host.midX ? .leading : .trailing
+        let outer: Edge.Set = inner == .leading ? .trailing : .leading
+        let towardContent: Edge.Set = home == .bottom ? .top : .bottom
+        let awayFromContent: Edge.Set = home == .bottom ? .bottom : .top
+        var edges: Edge.Set = []
+        if requested.contains(towardContent) { edges.insert(inner) }
+        if requested.contains(awayFromContent) { edges.insert(outer) }
+        if requested.contains(.leading) { edges.insert(.top) }
+        if requested.contains(.trailing) { edges.insert(.bottom) }
+        return edges
+    }
+
+    private static func mirrored(_ edges: Edge.Set) -> Edge.Set {
+        var mirrored = edges.subtracting(.horizontal)
+        if edges.contains(.leading) { mirrored.insert(.trailing) }
+        if edges.contains(.trailing) { mirrored.insert(.leading) }
+        return mirrored
     }
 
     static func frame(_ frame: CGRect, on surface: SystemReflectionSurface) -> CGRect {
@@ -100,5 +135,9 @@ nonisolated enum SystemReflectionPlacement {
     static func isReparenting(from previous: ObjectIdentifier?, to current: ObjectIdentifier?) -> Bool {
         guard let previous else { return false }
         return previous != current
+    }
+
+    static func holdsPlacement(isReparenting: Bool, opacity: CGFloat?) -> Bool {
+        isReparenting && (opacity ?? 1) > 0
     }
 }

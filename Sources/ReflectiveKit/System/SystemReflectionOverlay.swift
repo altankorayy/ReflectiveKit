@@ -59,6 +59,8 @@ final class SystemReflectionOverlay: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override var safeAreaInsets: UIEdgeInsets { .zero }
+
     func apply(_ reflection: Reflection, on surface: SystemReflectionSurface) {
         let next = Look(reflection: reflection, surface: surface)
         guard next != look else { return }
@@ -75,6 +77,7 @@ final class SystemReflectionOverlay: UIView {
     private static func configuration(reflection: Reflection, surface: SystemReflectionSurface) -> some UIContentConfiguration {
         UIHostingConfiguration {
             ReflectiveEdge(SystemReflectionShape(surface: surface), reflection: reflection)
+                .environment(\.layoutDirection, .leftToRight)
                 .ignoresSafeArea()
         }
         .margins(.all, 0)
@@ -134,6 +137,10 @@ final class SystemReflectionTouchRecognizer: UIGestureRecognizer, UIGestureRecog
 
     override func reset() {
         super.reset()
+        forgetTouches()
+    }
+
+    func forgetTouches() {
         guard !tracked.isEmpty else { return }
         tracked.removeAll()
         onChange(false)
