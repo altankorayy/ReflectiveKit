@@ -2,7 +2,7 @@
 
 All notable changes to ReflectiveKit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-05
 
 ### Fixed
 
@@ -51,4 +51,5 @@ First public release.
 
   Every scene places its light beside the glass rather than behind it, and lights one or two edges. Launch arguments support repeatable screenshots.
 
+[0.1.1]: https://github.com/altankorayy/ReflectiveKit/releases/tag/0.1.1
 [0.1.0]: https://github.com/altankorayy/ReflectiveKit/releases/tag/0.1.0
