@@ -302,7 +302,7 @@ struct NowPlayingPage: View {
 **What gets the rim**
 - **iOS 26 and later:** the floating glass capsule, with the edges you ask for.
 - **iOS 17–18:** the top edge of the flat bar, whatever edges you ask for.
-- **iPhone Duo:** when the capsule stands upright beside the content, the edges turn with it, so `.top` lights the side that faces the content.
+- **iPhone Duo:** when the capsule stands upright beside the content, the edges turn with it: `.top` lights the side that faces the content, and `.leading` and `.trailing` light the ends of the first and last tab.
 - **Never:** the iPad top tab bar in regular width, a hidden tab bar, or Mac Catalyst and iPad apps on Mac.
 
 On iOS 26 the rim fades out while a finger is on the bar and returns afterwards.

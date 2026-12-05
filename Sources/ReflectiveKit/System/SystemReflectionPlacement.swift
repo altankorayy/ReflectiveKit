@@ -105,16 +105,26 @@ nonisolated enum SystemReflectionPlacement {
     ) -> Edge.Set {
         guard !requested.isEmpty else { return [] }
         guard surface == .capsule else { return .top }
-        let turns = (standsUpright ?? isUpright(frame)) ? quarterTurns(for: frame, in: host, home: home) : 0
-        return ScreenSide.allCases
-            .filter { requested.contains($0.edge(isRightToLeft: isRightToLeft)) }
-            .reduce(into: Edge.Set()) { $0.insert($1.turned(by: turns).edge(isRightToLeft: false)) }
+        guard standsUpright ?? isUpright(frame) else {
+            return isRightToLeft ? mirrored(requested) : requested
+        }
+        let inner: Edge.Set = frame.midX > host.midX ? .leading : .trailing
+        let outer: Edge.Set = inner == .leading ? .trailing : .leading
+        let towardContent: Edge.Set = home == .bottom ? .top : .bottom
+        let awayFromContent: Edge.Set = home == .bottom ? .bottom : .top
+        var edges: Edge.Set = []
+        if requested.contains(towardContent) { edges.insert(inner) }
+        if requested.contains(awayFromContent) { edges.insert(outer) }
+        if requested.contains(.leading) { edges.insert(.top) }
+        if requested.contains(.trailing) { edges.insert(.bottom) }
+        return edges
     }
 
-    private static func quarterTurns(for frame: CGRect, in host: CGRect, home: VerticalEdge) -> Int {
-        let outer: ScreenSide = frame.midX > host.midX ? .right : .left
-        let docked: ScreenSide = home == .top ? .top : .bottom
-        return (outer.rawValue - docked.rawValue + ScreenSide.allCases.count) % ScreenSide.allCases.count
+    private static func mirrored(_ edges: Edge.Set) -> Edge.Set {
+        var mirrored = edges.subtracting(.horizontal)
+        if edges.contains(.leading) { mirrored.insert(.trailing) }
+        if edges.contains(.trailing) { mirrored.insert(.leading) }
+        return mirrored
     }
 
     static func frame(_ frame: CGRect, on surface: SystemReflectionSurface) -> CGRect {
@@ -129,26 +139,5 @@ nonisolated enum SystemReflectionPlacement {
 
     static func holdsPlacement(isReparenting: Bool, opacity: CGFloat?) -> Bool {
         isReparenting && (opacity ?? 1) > 0
-    }
-}
-
-private nonisolated enum ScreenSide: Int, CaseIterable {
-    case top
-    case right
-    case bottom
-    case left
-
-    func turned(by quarterTurns: Int) -> ScreenSide {
-        let count = Self.allCases.count
-        return Self(rawValue: ((rawValue + quarterTurns) % count + count) % count) ?? self
-    }
-
-    func edge(isRightToLeft: Bool) -> Edge.Set {
-        switch self {
-        case .top: .top
-        case .bottom: .bottom
-        case .left: isRightToLeft ? .trailing : .leading
-        case .right: isRightToLeft ? .leading : .trailing
-        }
     }
 }

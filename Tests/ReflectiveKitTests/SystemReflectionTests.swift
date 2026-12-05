@@ -98,10 +98,25 @@ struct SystemReflectionPlacementTests {
         #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: rightTabBar, in: foldedWindow) == .leading)
         #expect(SystemReflectionPlacement.edges(.top, on: .capsule, frame: leftTabBar, in: foldedWindow) == .trailing)
         #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: rightTabBar, in: foldedWindow) == .trailing)
-        #expect(SystemReflectionPlacement.edges(.trailing, on: .capsule, frame: rightTabBar, in: foldedWindow) == .top)
+        #expect(SystemReflectionPlacement.edges(.trailing, on: .capsule, frame: rightTabBar, in: foldedWindow) == .bottom)
         #expect(SystemReflectionPlacement.edges(.all, on: .capsule, frame: rightTabBar, in: foldedWindow) == .all)
         #expect(SystemReflectionPlacement.edges(.bottom, on: .capsule, frame: rightItems, in: foldedWindow, home: .top) == .leading)
         #expect(SystemReflectionPlacement.edges(.bottom, on: .rectangle, frame: rightTabBar, in: foldedWindow) == .top)
+    }
+
+    @Test("On an upright bar the leading end is always the first item's end at the top, whatever the side, bar or direction")
+    func uprightBarEnds() {
+        let foldedWindow = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let rightTabBar = CGRect(x: 394, y: 492, width: 48, height: 162)
+        let leftTabBar = CGRect(x: 24, y: 492, width: 48, height: 162)
+        let rightItems = CGRect(x: 394, y: 174, width: 48, height: 100)
+
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightTabBar, in: foldedWindow) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: leftTabBar, in: foldedWindow) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightItems, in: foldedWindow, home: .top) == .top)
+        #expect(SystemReflectionPlacement.edges(.leading, on: .capsule, frame: rightTabBar, in: foldedWindow, isRightToLeft: true) == .top)
+        #expect(SystemReflectionPlacement.edges(.trailing, on: .capsule, frame: rightItems, in: foldedWindow, home: .top, isRightToLeft: true) == .bottom)
+        #expect(SystemReflectionPlacement.edges([.top, .leading], on: .capsule, frame: rightTabBar, in: foldedWindow) == [.leading, .top])
     }
 
     @Test("Requested sides are read in the host's direction and handed to a left-to-right rim")
